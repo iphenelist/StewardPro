@@ -1,4 +1,4 @@
-    # StewardPro
+# StewardPro
 
 Church stewardship, member management and financial tracking built on the [Frappe](https://frappeframework.com) framework (v16+).
 
