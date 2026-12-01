@@ -1,0 +1,69 @@
+<div class="text-center">
+	<h2>{{ _("Conference Remittance Report") }}</h2>
+	<h3>{{ doc.company }}</h3>
+</div>
+<table class="table table-bordered">
+	<tbody>
+		<tr>
+			<th>{{ _("Remittance") }}</th>
+			<td>{{ doc.name }}</td>
+			<th>{{ _("Remittance Date") }}</th>
+			<td>{{ doc.remittance_date }}</td>
+		</tr>
+		<tr>
+			<th>{{ _("Period") }}</th>
+			<td colspan="3">
+				{{ doc.from_date or _("All unremitted dates") }} - {{ doc.to_date or doc.remittance_date }}
+			</td>
+		</tr>
+		<tr>
+			<th>{{ _("Paid From") }}</th>
+			<td>{{ doc.payment_account }}</td>
+			<th>{{ _("Bank Reference") }}</th>
+			<td>{{ doc.reference_no or "" }}</td>
+		</tr>
+		<tr>
+			<th>{{ _("Journal Entry") }}</th>
+			<td colspan="3">{{ doc.journal_entry or "" }}</td>
+		</tr>
+	</tbody>
+</table>
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			<th>{{ _("Collection Batch") }}</th>
+			<th>{{ _("Collection Date") }}</th>
+			<th class="text-right">{{ _("Tithe") }}</th>
+			<th class="text-right">{{ _("Conference Offering") }}</th>
+			<th class="text-right">{{ _("Total") }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for row in doc.batches %}
+		<tr>
+			<td>{{ row.collection_batch }}</td>
+			<td>{{ row.collection_date }}</td>
+			<td class="text-right">{{ frappe.format_value(row.tithe_amount, {"fieldtype": "Currency"}) }}</td>
+			<td class="text-right">{{ frappe.format_value(row.conference_offering_amount, {"fieldtype": "Currency"}) }}</td>
+			<td class="text-right">
+				{{ frappe.format_value(row.tithe_amount + row.conference_offering_amount, {"fieldtype": "Currency"}) }}
+			</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+	<tfoot>
+		<tr>
+			<th colspan="2">{{ _("Total") }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_tithe, {"fieldtype": "Currency"}) }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_conference_offering, {"fieldtype": "Currency"}) }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_remittance, {"fieldtype": "Currency"}) }}</th>
+		</tr>
+	</tfoot>
+</table>
+{% if doc.notes %}
+<p><strong>{{ _("Notes") }}:</strong> {{ doc.notes }}</p>
+{% endif %}
+<div class="row">
+	<div class="col-xs-6"><br><br>____________________________<br>{{ _("Prepared by") }}</div>
+	<div class="col-xs-6"><br><br>____________________________<br>{{ _("Received by") }}</div>
+</div>

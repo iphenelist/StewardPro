@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "format:COL-{YYYY}-{#####}",
+ "creation": "2026-11-28 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "collection_date",
+  "service_type",
+  "company",
+  "cb1",
+  "deposit_account",
+  "counted_cash",
+  "amended_from",
+  "sb_lines",
+  "contributions",
+  "sb_totals",
+  "total_amount",
+  "total_tithe",
+  "cb3",
+  "total_conference_offering",
+  "total_local_offering",
+  "sb_counters",
+  "counter_1",
+  "cb2",
+  "counter_2",
+  "sb_links",
+  "journal_entry",
+  "cb4",
+  "remittance"
+ ],
+ "fields": [
+  {
+   "default": "Today",
+   "fieldname": "collection_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Collection Date",
+   "reqd": 1
+  },
+  {
+   "default": "Sabbath Service",
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Service Type",
+   "options": "Sabbath Service\nSabbath School\nPrayer Meeting\nSpecial Program\nOther\nCampmeeting\nChurch Building",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "deposit_account",
+   "fieldtype": "Link",
+   "label": "Deposit Account (cash or bank)",
+   "options": "Account"
+  },
+  {
+   "description": "Physical total counted. Must equal the total below before submit.",
+   "fieldname": "counted_cash",
+   "fieldtype": "Currency",
+   "label": "Counted Cash Total"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Collection Batch",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sb_counters",
+   "fieldtype": "Section Break",
+   "label": "Counters"
+  },
+  {
+   "fieldname": "counter_1",
+   "fieldtype": "Link",
+   "label": "Counter 1",
+   "options": "Church Member"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "counter_2",
+   "fieldtype": "Link",
+   "label": "Counter 2",
+   "options": "Church Member"
+  },
+  {
+   "fieldname": "sb_lines",
+   "fieldtype": "Section Break",
+   "label": "Contributions"
+  },
+  {
+   "fieldname": "contributions",
+   "fieldtype": "Table",
+   "label": "Contributions",
+   "options": "Collection Contribution",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_tithe",
+   "fieldtype": "Currency",
+   "label": "Total Tithe",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_conference_offering",
+   "fieldtype": "Currency",
+   "label": "Total Conference Offering",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_local_offering",
+   "fieldtype": "Currency",
+   "label": "Total Local Offering",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_links",
+   "fieldtype": "Section Break",
+   "label": "Posting"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Data",
+   "label": "Journal Entry",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "remittance",
+   "fieldtype": "Data",
+   "label": "Remittance",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "is_submittable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-29 14:34:34.234265",
+ "modified_by": "Administrator",
+ "module": "Church Treasurer",
+ "name": "Collection Batch",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Treasurer",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Auditor"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "service_type",
+ "track_changes": 1
+}

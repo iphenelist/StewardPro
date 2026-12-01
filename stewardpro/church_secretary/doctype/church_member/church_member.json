@@ -1,0 +1,231 @@
+{
+ "actions": [],
+ "autoname": "format:MBR-{#####}",
+ "creation": "2026-11-28 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "first_name",
+  "middle_name",
+  "last_name",
+  "full_name",
+  "cb1",
+  "member_status",
+  "gender",
+  "date_of_birth",
+  "login_user",
+  "mobile_no",
+  "email",
+  "sb_church",
+  "baptism_date",
+  "household_head",
+  "cb2",
+  "occupation",
+  "membership_date",
+  "status_changed_on",
+  "sb_address",
+  "address",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "First Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "middle_name",
+   "fieldtype": "Data",
+   "label": "Middle Name"
+  },
+  {
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Last Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Full Name",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Active",
+   "fieldname": "member_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Member Status",
+   "options": "Active\nInactive\nTransferred Out\nDeceased\nRemoved"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Gender",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date Of Birth"
+  },
+  {
+   "description": "Optional login used to restrict the member giving statement to this member.",
+   "fieldname": "login_user",
+   "fieldtype": "Link",
+   "label": "Login User",
+   "options": "User",
+   "unique": 1
+  },
+  {
+   "fieldname": "sb_church",
+   "fieldtype": "Section Break",
+   "label": "Church details"
+  },
+  {
+   "fieldname": "baptism_date",
+   "fieldtype": "Date",
+   "label": "Baptism Date"
+  },
+  {
+   "fieldname": "membership_date",
+   "fieldtype": "Date",
+   "label": "Membership Date"
+  },
+  {
+   "description": "Set automatically when the member's status changes. Existing historical dates are not inferred.",
+   "fieldname": "status_changed_on",
+   "fieldtype": "Date",
+   "label": "Status Changed On",
+   "read_only": 1
+  },
+  {
+   "description": "Link family members to the head of the household",
+   "fieldname": "household_head",
+   "fieldtype": "Link",
+   "label": "Household Head",
+   "options": "Church Member"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "occupation",
+   "fieldtype": "Data",
+   "label": "Occupation"
+  },
+  {
+   "fieldname": "sb_address",
+   "fieldtype": "Section Break",
+   "label": "Address"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-29 14:32:53.249797",
+ "modified_by": "Administrator",
+ "module": "Church Secretary",
+ "name": "Church Member",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Secretary",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Treasurer"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Pastor"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Auditor"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Department Manager"
+  },
+  {
+   "report": 1,
+   "role": "Church Member User"
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "full_name,mobile_no",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}

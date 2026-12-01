@@ -1,10 +1,10 @@
 [project]
 name = "stewardpro"
 authors = [
-    { name = "StewardPro", email = "info@stewardpro.com"}
+    { name = "Innocent P M", email = "innocentphenelist@gmail.com"}
 ]
-description = "SDA Church Management System - Membership, Sabbath School & Finance"
-requires-python = ">=3.10"
+description = "Church stewardship, member management and financial tracking built on Frappe"
+requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
@@ -18,11 +18,11 @@ build-backend = "flit_core.buildapi"
 [tool.bench.dev-dependencies]
 
 [tool.bench.frappe-dependencies]
-frappe = ">=15.0.0,<16.0.0"
+frappe = ">=16.0.0"
 
 [tool.ruff]
 line-length = 110
-target-version = "py310"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [

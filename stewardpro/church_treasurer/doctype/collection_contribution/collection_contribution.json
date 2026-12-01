@@ -1,0 +1,85 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 12:00:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "member",
+  "member_name",
+  "tithe_amount",
+  "offering_amount",
+  "amount",
+  "conference_amount",
+  "local_amount"
+ ],
+ "fields": [
+  {
+   "depends_on": "eval:parent.service_type == 'Sabbath Service'",
+   "fieldname": "tithe_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tithe",
+   "mandatory_depends_on": "eval:parent.service_type == 'Sabbath Service'"
+  },
+  {
+   "depends_on": "eval:parent.service_type == 'Sabbath Service'",
+   "fieldname": "offering_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Offering",
+   "mandatory_depends_on": "eval:parent.service_type == 'Sabbath Service'"
+  },
+  {
+   "depends_on": "eval:parent.service_type != 'Sabbath Service'",
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "mandatory_depends_on": "eval:parent.service_type != 'Sabbath Service'",
+   "read_only": 1,
+   "read_only_depends_on": "eval:parent.service_type == 'Sabbath Service'"
+  },
+  {
+   "description": "Required for tithe, optional for loose offerings",
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Member",
+   "options": "Church Member"
+  },
+  {
+   "fetch_from": "member.full_name",
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Member Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "conference_amount",
+   "fieldtype": "Currency",
+   "label": "Conference Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "local_amount",
+   "fieldtype": "Currency",
+   "label": "Local Amount",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-11-29 14:22:34.875981",
+ "modified_by": "Administrator",
+ "module": "Church Treasurer",
+ "name": "Collection Contribution",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

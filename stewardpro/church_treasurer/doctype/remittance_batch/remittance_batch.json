@@ -1,0 +1,57 @@
+{
+ "doctype": "DocType",
+ "name": "Remittance Batch",
+ "module": "Church Treasurer",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-11-28 12:00:00.000000",
+ "modified": "2026-11-28 12:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "collection_batch",
+  "collection_date",
+  "tithe_amount",
+  "conference_offering_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "collection_batch",
+   "fieldtype": "Link",
+   "label": "Collection Batch",
+   "options": "Collection Batch",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "collection_date",
+   "fieldtype": "Date",
+   "label": "Collection Date",
+   "fetch_from": "collection_batch.collection_date",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "tithe_amount",
+   "fieldtype": "Currency",
+   "label": "Tithe Amount",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "conference_offering_amount",
+   "fieldtype": "Currency",
+   "label": "Conference Offering Amount",
+   "read_only": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "editable_grid": 1
+}

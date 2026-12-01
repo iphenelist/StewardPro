@@ -1,0 +1,175 @@
+{
+ "actions": [],
+ "creation": "2026-11-28 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_church",
+  "church_name",
+  "cb_church",
+  "conference_name",
+  "currency",
+  "cb_week",
+  "week_start_day",
+  "sb_rules",
+  "require_two_counters",
+  "conference_offering_percent",
+  "column_break_mqkr",
+  "remittance_day",
+  "sb_sms",
+  "sms_enabled",
+  "sms_api_key",
+  "sms_sender_id",
+  "cb_sms",
+  "sms_send_on_submit",
+  "sms_template"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_church",
+   "fieldtype": "Section Break",
+   "label": "Church Information"
+  },
+  {
+   "fieldname": "church_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Church Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_church",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "conference_name",
+   "fieldtype": "Data",
+   "label": "Conference Name"
+  },
+  {
+   "default": "TZS",
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "cb_week",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Sunday",
+   "description": "Used by the weekly period filter in reports",
+   "fieldname": "week_start_day",
+   "fieldtype": "Select",
+   "label": "Week Start Day",
+   "options": "Sunday\nMonday\nSaturday"
+  },
+  {
+   "fieldname": "sb_rules",
+   "fieldtype": "Section Break",
+   "label": "Collection Rules"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_two_counters",
+   "fieldtype": "Check",
+   "label": "Require two counters on every collection"
+  },
+  {
+   "default": "58",
+   "description": "Percentage of Sabbath Service offerings remitted to the conference (e.g. 58 = 58%)",
+   "fieldname": "conference_offering_percent",
+   "fieldtype": "Float",
+   "label": "Conference Offering %"
+  },
+  {
+   "default": "10",
+   "description": "Day of the month the conference remittance is due",
+   "fieldname": "remittance_day",
+   "fieldtype": "Int",
+   "label": "Remittance Day"
+  },
+  {
+   "fieldname": "sb_sms",
+   "fieldtype": "Section Break",
+   "label": "SMS Notifications"
+  },
+  {
+   "default": "0",
+   "fieldname": "sms_enabled",
+   "fieldtype": "Check",
+   "label": "Enable SMS Notifications"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled",
+   "description": "Get from rodsms.com dashboard → API Keys. Starts with rodsms_live_",
+   "fieldname": "sms_api_key",
+   "fieldtype": "Password",
+   "label": "ROD SMS API Key"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled",
+   "description": "Approved Sender ID (max 11 chars). Must be active in your ROD SMS account.",
+   "fieldname": "sms_sender_id",
+   "fieldtype": "Data",
+   "label": "Sender ID"
+  },
+  {
+   "fieldname": "cb_sms",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.sms_enabled",
+   "fieldname": "sms_send_on_submit",
+   "fieldtype": "Check",
+   "label": "Send tithe receipt SMS on batch submit"
+  },
+  {
+   "depends_on": "eval:doc.sms_enabled",
+   "description": "Max 160 chars (1 SMS credit). Variables: {church} {member} {currency} {tithe} {offering} {date} {total}",
+   "fieldname": "sms_template",
+   "fieldtype": "Small Text",
+   "label": "Message Template"
+  },
+  {
+   "fieldname": "column_break_mqkr",
+   "fieldtype": "Column Break"
+  }
+ ],
+ "issingle": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-01 15:35:03.322286",
+ "modified_by": "Administrator",
+ "module": "Church Treasurer",
+ "name": "Church Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "role": "Church Treasurer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Church Secretary"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

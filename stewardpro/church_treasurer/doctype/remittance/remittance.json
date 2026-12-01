@@ -1,0 +1,191 @@
+{
+ "doctype": "DocType",
+ "name": "Remittance",
+ "module": "Church Treasurer",
+ "custom": 0,
+ "engine": "InnoDB",
+ "creation": "2026-11-28 12:00:00.000000",
+ "modified": "2026-11-28 12:00:00.000000",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "field_order": [
+  "remittance_date",
+  "from_date",
+  "to_date",
+  "cb1",
+  "company",
+  "payment_account",
+  "reference_no",
+  "amended_from",
+  "sb_batches",
+  "batches",
+  "sb_totals",
+  "total_tithe",
+  "total_conference_offering",
+  "cb2",
+  "total_remittance",
+  "journal_entry",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "remittance_date",
+   "fieldtype": "Date",
+   "label": "Remittance Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "description": "Leave empty to include everything not yet remitted"
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "description": "Leave empty to use the remittance date"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "payment_account",
+   "fieldtype": "Link",
+   "label": "Paid From (bank or cash)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "reference_no",
+   "fieldtype": "Data",
+   "label": "Bank Reference / Cheque No"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Remittance",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "sb_batches",
+   "fieldtype": "Section Break",
+   "label": "Collection Batches"
+  },
+  {
+   "fieldname": "batches",
+   "fieldtype": "Table",
+   "label": "Batches",
+   "options": "Remittance Batch",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_totals",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "total_tithe",
+   "fieldtype": "Currency",
+   "label": "Total Tithe",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_conference_offering",
+   "fieldtype": "Currency",
+   "label": "Total Conference Offering",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_remittance",
+   "fieldtype": "Currency",
+   "label": "Total Remittance",
+   "read_only": 1,
+   "in_list_view": 1,
+   "bold": 1
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Data",
+   "label": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Church Treasurer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1
+  },
+  {
+   "role": "Church Auditor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Church Pastor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "index_web_pages_for_search": 0,
+ "autoname": "format:REM-{YYYY}-{#####}",
+ "is_submittable": 1,
+ "track_changes": 1
+}

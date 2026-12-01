@@ -1,0 +1,325 @@
+{
+ "doctype": "DocType",
+ "name": "Expense Request",
+ "module": "Church Treasurer",
+ "custom": 0,
+ "engine": "InnoDB",
+ "field_order": [
+  "request_date",
+  "requester",
+  "department",
+  "company",
+  "project",
+  "cost_center",
+  "supplier",
+  "reason",
+  "items",
+  "total_amount",
+  "status",
+  "sb_financial_check",
+  "annual_budget",
+  "budget_spent",
+  "pending_commitments",
+  "budget_remaining",
+  "available_local_funds",
+  "sb_approvals",
+  "board_approved_by",
+  "board_approved_on",
+  "board_decision_note",
+  "treasurer_approved_by",
+  "treasurer_approved_on",
+  "treasurer_decision_note",
+  "sb_transactions",
+  "stock_entry",
+  "purchase_invoice",
+  "payment_entry",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "request_date",
+   "fieldtype": "Date",
+   "label": "Request Date",
+   "default": "Today",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "requester",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "default": "__user",
+   "read_only": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Church Department",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Department Cost Center",
+   "options": "Cost Center",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "description": "Required when the request includes non-stock items"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Purpose / Justification",
+   "reqd": 1
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Requested Items",
+   "options": "Expense Request Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Estimated Total",
+   "read_only": 1,
+   "bold": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPending Board Approval\nPending Treasurer Approval\nApproved\nRejected\nCompleted",
+   "default": "Draft",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_financial_check",
+   "fieldtype": "Section Break",
+   "label": "Budget and Local Funds Check"
+  },
+  {
+   "fieldname": "annual_budget",
+   "fieldtype": "Currency",
+   "label": "Department Annual Budget",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_spent",
+   "fieldtype": "Currency",
+   "label": "Actual Expenses This Year",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pending_commitments",
+   "fieldtype": "Currency",
+   "label": "Other Pending Requests",
+   "read_only": 1
+  },
+  {
+   "fieldname": "budget_remaining",
+   "fieldtype": "Currency",
+   "label": "Budget Remaining Before This Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "available_local_funds",
+   "fieldtype": "Currency",
+   "label": "Available Local Funds Before This Request",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_approvals",
+   "fieldtype": "Section Break",
+   "label": "Approval History"
+  },
+  {
+   "fieldname": "board_approved_by",
+   "fieldtype": "Link",
+   "label": "Board Decision By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "board_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Board Decision On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "board_decision_note",
+   "fieldtype": "Small Text",
+   "label": "Board Decision Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "treasurer_approved_by",
+   "fieldtype": "Link",
+   "label": "Treasurer Decision By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "treasurer_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Treasurer Decision On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "treasurer_decision_note",
+   "fieldtype": "Small Text",
+   "label": "Treasurer Decision Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_transactions",
+   "fieldtype": "Section Break",
+   "label": "ERPNext Transactions"
+  },
+  {
+   "fieldname": "stock_entry",
+   "fieldtype": "Link",
+   "label": "Stock Entry",
+   "options": "Stock Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice",
+   "options": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_entry",
+   "fieldtype": "Link",
+   "label": "Payment Entry",
+   "options": "Payment Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Expense Request",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Church Treasurer",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Church Department Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Church Board",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Church Treasurer",
+   "read": 1,
+   "write": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Church Auditor",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [
+  {
+   "link_doctype": "Church Department",
+   "link_fieldname": "department"
+  },
+  {
+   "link_doctype": "Project",
+   "link_fieldname": "project"
+  },
+  {
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "stock_entry"
+  },
+  {
+   "link_doctype": "Purchase Invoice",
+   "link_fieldname": "purchase_invoice"
+  },
+  {
+   "link_doctype": "Payment Entry",
+   "link_fieldname": "payment_entry"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "autoname": "format:EXP-REQ-{YYYY}-{#####}",
+ "track_changes": 1
+}

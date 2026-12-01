@@ -1,32 +1,36 @@
-from . import __version__ as app_version
-
 app_name = "stewardpro"
 app_title = "StewardPro"
-app_publisher = "StewardPro"
-app_description = "SDA Church Management System - Membership, Sabbath School & Finance"
-app_email = "info@stewardpro.com"
+app_publisher = "Innocent P M"
+app_description = "Church stewardship, member management and financial tracking built on Frappe"
+app_email = "innocentphenelist@gmail.com"
 app_license = "mit"
-app_logo_url = "/assets/stewardpro/pwa/icons/stewardpro-icon.svg"
+app_logo_url = "/assets/stewardpro/images/logo.svg"
 
 add_to_apps_screen = [
 	{
-		"name": "stewardpro",
-		"logo": app_logo_url,
-		"title": app_title,
-		"route": "/app/church-administration",
-	}
+		"name": "stewardpro_secretary",
+		"logo": "/assets/stewardpro/images/logo.svg",
+		"title": "Church Secretary",
+		"route": "/desk/church-secretary",
+	},
+	{
+		"name": "stewardpro_treasurer",
+		"logo": "/assets/stewardpro/images/logo.svg",
+		"title": "Church Treasurer",
+		"route": "/desk/church-treasurer",
+	},
 ]
 
 # Includes in <head>
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/stewardpro/pwa/stewardpro-pwa.css"
-app_include_js = "/assets/stewardpro/pwa/stewardpro-pwa.js"
+app_include_css = ["/assets/stewardpro/css/stewardpro_reports.css"]
+app_include_js = ["/assets/stewardpro/js/stewardpro_reports.js"]
 
 # include js, css files in header of web template
-web_include_css = "/assets/stewardpro/pwa/stewardpro-pwa.css"
-web_include_js = "/assets/stewardpro/pwa/stewardpro-pwa.js"
+# web_include_css = "/assets/stewardpro/css/stewardpro_reports.css"
+# web_include_js = "/assets/stewardpro/js/stewardpro_reports.js"
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "stewardpro/public/scss/website"
@@ -43,7 +47,7 @@ web_include_js = "/assets/stewardpro/pwa/stewardpro-pwa.js"
 # 	"DocType": "public/js/doctype.js"
 # }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-doctype_tree_js = {"Church Account": "public/js/church_account_tree.js"}
+# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 # Home Pages
@@ -75,9 +79,9 @@ doctype_tree_js = {"Church Account": "public/js/church_account_tree.js"}
 # Installation
 # ------------
 
-after_install = "stewardpro.setup.after_install"
+after_install = "stewardpro.install.after_install"
 # before_uninstall = "stewardpro.uninstall.before_uninstall"
-after_migrate = "stewardpro.setup.after_install"
+after_migrate = "stewardpro.install.after_migrate"
 
 # Desk Notifications
 # ------------------
@@ -121,13 +125,12 @@ after_migrate = "stewardpro.setup.after_install"
 # Scheduled Tasks
 # ---------------
 
-scheduler_events = {
-	"daily": [
-		"stewardpro.api.sms.send_birthday_greetings",
-		# Runs every day but internally checks for Saturday before creating remittance
-		"stewardpro.api.remittance.create_weekly_remittance",
-	],
-}
+# scheduler_events = {
+# 	"daily": [],
+# 	"hourly": [],
+# 	"weekly": [],
+# 	"monthly": [],
+# }
 
 # Testing
 # -------

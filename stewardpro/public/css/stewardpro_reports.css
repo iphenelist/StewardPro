@@ -1,0 +1,24 @@
+.stewardpro-report-charts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 16px;
+	margin: 16px 0 24px;
+}
+
+.stewardpro-report-chart-card {
+	min-width: 0;
+	padding: 16px;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+	background: var(--card-bg);
+}
+
+.stewardpro-report-chart-card h4 {
+	margin: 0 0 12px;
+	font-size: var(--text-base);
+	font-weight: 600;
+}
+
+.stewardpro-report-chart {
+	min-height: 250px;
+}

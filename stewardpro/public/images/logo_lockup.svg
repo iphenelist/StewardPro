@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 128" width="440" height="128">
+  <g>
+  <defs>
+    <linearGradient id="spbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B6CA8"/>
+      <stop offset="1" stop-color="#15385C"/>
+    </linearGradient>
+    <linearGradient id="spgold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3C447"/>
+      <stop offset="1" stop-color="#D4901A"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#spbg)"/>
+  <path d="M64 104C26 77 24 44 44 35C55 31 62 37 64 44C66 37 73 31 84 35C104 44 102 77 64 104Z" fill="#FFFFFF"/>
+  <rect x="63.1" y="43" width="1.8" height="9" fill="#1F4E79"/>
+  <rect x="60.6" y="45.5" width="6.8" height="1.8" fill="#1F4E79"/>
+  <polygon points="60.5,60 64,51 67.5,60" fill="#1F4E79"/>
+  <rect x="60.5" y="60" width="7" height="8" fill="#1F4E79"/>
+  <polygon points="49,72 64,64 79,72" fill="#1F4E79"/>
+  <rect x="51" y="72" width="26" height="14" fill="#1F4E79"/>
+  <path d="M61 86V80.5a3 3 0 0 1 6 0V86Z" fill="url(#spgold)"/>
+  <circle cx="99" cy="29" r="13" fill="url(#spgold)"/>
+  <circle cx="99" cy="29" r="8.5" fill="none" stroke="#B87A12" stroke-width="1.6"/>
+  <rect x="98.2" y="23.5" width="1.6" height="11" fill="#B87A12"/>
+  <rect x="93.5" y="28.2" width="11" height="1.6" fill="#B87A12"/>
+  </g>
+  <text x="150" y="72" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="46" font-weight="700" fill="#1F4E79">Steward<tspan fill="#D4901A">Pro</tspan></text>
+  <text x="152" y="100" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" fill="#5F5E5A">Church stewardship and finance</text>
+</svg>
