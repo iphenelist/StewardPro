@@ -8,7 +8,7 @@ from frappe.utils import flt, getdate, nowdate
 
 _DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
-_ROLES = ["Church Treasurer", "Church Pastor", "Church Auditor"]
+_ROLES = ["Church Treasurer", "Church Elder", "Church Auditor"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -126,7 +126,6 @@ def _expense_rows(context):
 			ExpReq.department.as_("category"),
 			Sum(ExpReq.total_amount).as_("amount"),
 		)
-		.where(ExpReq.docstatus == 1)
 		.where(ExpReq.status.isin(["Approved", "Completed"]))
 		.where(ExpReq.request_date >= context.from_date)
 		.where(ExpReq.request_date <= context.to_date)

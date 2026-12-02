@@ -151,7 +151,6 @@ def _run_summary(context):
 			CB.docstatus,
 		)
 		.where(CB.docstatus.isin([1, 2]))
-		.where(CB.company == context.company)
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.orderby(CB.collection_date)
@@ -195,7 +194,6 @@ def _run_unremitted(context):
 			CB.total_conference_offering.as_("conference_offering"),
 		)
 		.where(CB.docstatus == 1)
-		.where(CB.company == context.company)
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.where((CB.remittance.isnull()) | (CB.remittance == ""))

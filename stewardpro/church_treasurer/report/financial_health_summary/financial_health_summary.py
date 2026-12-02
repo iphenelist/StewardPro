@@ -5,7 +5,7 @@ from frappe import _
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt, getdate, nowdate
 
-_ROLES = ["Church Treasurer", "Church Pastor", "Church Board"]
+_ROLES = ["Church Treasurer", "Church Elder", "Church Board"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):

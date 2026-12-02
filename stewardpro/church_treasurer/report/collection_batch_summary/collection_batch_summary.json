@@ -56,7 +56,7 @@
    "wildcard_filter": 0
   },
   {
-   "default": "Monthly",
+   "default": "Annually",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",

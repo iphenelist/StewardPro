@@ -13,7 +13,6 @@
   "from_date",
   "to_date",
   "cb1",
-  "company",
   "payment_account",
   "reference_no",
   "amended_from",
@@ -52,12 +51,6 @@
   {
    "fieldname": "cb1",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company"
   },
   {
    "fieldname": "payment_account",

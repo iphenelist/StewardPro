@@ -5,7 +5,7 @@ from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
 
-_ROLES = ["Church Department Manager", "Church Treasurer", "Church Auditor"]
+_ROLES = ["Church Board", "Church Treasurer", "Church Auditor"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -66,7 +66,7 @@ def _get_context(filters):
 	)
 	roles = set(frappe.get_roles())
 	restricted_departments = None
-	if "Church Department Manager" in roles and not roles.intersection(
+	if "Church Board" in roles and not roles.intersection(
 		{"Church Treasurer", "Church Auditor", "System Manager"}
 	):
 		restricted_departments = frappe.get_all(

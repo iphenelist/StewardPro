@@ -42,7 +42,7 @@
  "doctype_to_sync": [],
  "filters": [
   {
-   "default": "Monthly",
+   "default": "Annually",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",
@@ -95,7 +95,7 @@
    "role": "Church Auditor"
   },
   {
-   "role": "Church Member User"
+   "role": "Church Elder"
   }
  ],
  "snapshot_report": 0,

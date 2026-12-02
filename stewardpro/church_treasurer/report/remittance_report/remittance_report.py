@@ -9,7 +9,7 @@ from frappe.utils import flt, getdate, nowdate
 
 _DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
-_ROLES = ["Church Treasurer", "Church Pastor", "Church Auditor"]
+_ROLES = ["Church Treasurer", "Church Elder", "Church Auditor"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -91,7 +91,6 @@ def _unremitted_batches(context, all_dates=False):
 			(CB.total_tithe + CB.total_conference_offering).as_("amount"),
 		)
 		.where(CB.docstatus == 1)
-		.where(CB.company == context.company)
 		.where(CB.collection_date <= context.to_date)
 		.where((CB.remittance.isnull()) | (CB.remittance == ""))
 		.where((CB.total_tithe != 0) | (CB.total_conference_offering != 0))
@@ -123,7 +122,6 @@ def _remittance_monthly(context):
 		frappe.qb.from_(CB)
 		.select(cb_date_expr.as_("month"), Sum(CB.total_tithe + CB.total_conference_offering).as_("due"))
 		.where(CB.docstatus == 1)
-		.where(CB.company == context.company)
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.groupby(cb_date_expr)
@@ -136,7 +134,6 @@ def _remittance_monthly(context):
 		frappe.qb.from_(Remittance)
 		.select(rem_date_expr.as_("month"), Sum(Remittance.total_remittance).as_("paid"))
 		.where(Remittance.docstatus == 1)
-		.where(Remittance.company == context.company)
 		.where(Remittance.remittance_date >= context.from_date)
 		.where(Remittance.remittance_date <= context.to_date)
 		.groupby(rem_date_expr)

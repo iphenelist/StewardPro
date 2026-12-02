@@ -7,7 +7,7 @@ from frappe.utils import flt, getdate, nowdate
 
 _DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
-_ROLES = ["Church Treasurer", "Church Pastor", "Church Auditor"]
+_ROLES = ["Church Treasurer", "Church Elder", "Church Auditor"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -110,7 +110,6 @@ def _run(context):
 		.on((Batch.name == Contribution.parent) & (Contribution.parenttype == "Collection Batch"))
 		.select(date_expr.as_("period"), Contribution.member)
 		.where(Batch.docstatus == 1)
-		.where(Batch.company == context.company)
 		.where(Batch.collection_date >= context.from_date)
 		.where(Batch.collection_date <= context.to_date)
 		.where(Contribution.tithe_amount > 0)

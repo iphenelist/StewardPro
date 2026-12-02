@@ -3,28 +3,33 @@
  "add_translate_data": 0,
  "columns": [
   {
-   "fieldname": "account",
-   "fieldtype": "Link",
-   "label": "Account",
-   "options": "Account",
-   "width": 140
+   "fieldname": "period",
+   "fieldtype": "Data",
+   "label": "Period",
+   "width": 100
   },
   {
-   "fieldname": "account_name",
-   "fieldtype": "Data",
-   "label": "Account Name",
-   "width": 140
+   "fieldname": "collections",
+   "fieldtype": "Currency",
+   "label": "Collections Received",
+   "width": 160
   },
   {
-   "fieldname": "account_type",
-   "fieldtype": "Data",
-   "label": "Type",
-   "width": 140
+   "fieldname": "remitted",
+   "fieldtype": "Currency",
+   "label": "Remitted to Conference",
+   "width": 160
+  },
+  {
+   "fieldname": "expenses",
+   "fieldtype": "Currency",
+   "label": "Local Expenses",
+   "width": 150
   },
   {
    "fieldname": "balance",
    "fieldtype": "Currency",
-   "label": "Balance",
+   "label": "Estimated Balance",
    "width": 150
   }
  ],
@@ -36,7 +41,7 @@
  "doctype_to_sync": [],
  "filters": [
   {
-   "default": "Monthly",
+   "default": "Annually",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",

@@ -7,7 +7,6 @@
  "field_order": [
   "collection_date",
   "service_type",
-  "company",
   "cb1",
   "deposit_account",
   "counted_cash",
@@ -47,12 +46,6 @@
    "label": "Service Type",
    "options": "Sabbath Service\nSabbath School\nPrayer Meeting\nSpecial Program\nOther\nCampmeeting\nChurch Building",
    "reqd": 1
-  },
-  {
-   "fieldname": "company",
-   "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company"
   },
   {
    "fieldname": "cb1",

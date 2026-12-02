@@ -6,7 +6,7 @@ from frappe.query_builder import Order
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt, getdate, nowdate
 
-_ROLES = ["Church Treasurer", "Church Auditor", "Church Member User"]
+_ROLES = ["Church Treasurer", "Church Auditor", "Church Elder"]
 _FINANCIAL_ROLES = {"Church Treasurer", "Church Auditor"}
 
 
@@ -158,7 +158,6 @@ def _run_detail(context):
 			Sum(Coalesce(Contribution.offering_amount, Contribution.amount, 0)).as_("offering"),
 		)
 		.where(Batch.docstatus == 1)
-		.where(Batch.company == context.company)
 		.where(Batch.collection_date >= context.from_date)
 		.where(Batch.collection_date <= context.to_date)
 		.where(Contribution.member == context.member)
@@ -203,7 +202,6 @@ def _run_summary(context):
 			total_expr.as_("total"),
 		)
 		.where(Batch.docstatus == 1)
-		.where(Batch.company == context.company)
 		.where(Batch.collection_date >= context.from_date)
 		.where(Batch.collection_date <= context.to_date)
 		.where(Contribution.member.isnotnull())

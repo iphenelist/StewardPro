@@ -100,7 +100,6 @@ def _collection_rows(context):
 			CB.modified,
 		)
 		.where(CB.docstatus.isin([1, 2]))
-		.where(CB.company == context.company)
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.orderby(CB.collection_date)

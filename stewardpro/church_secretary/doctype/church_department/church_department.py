@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Count
 
-MANAGER_ROLE = "Church Department Manager"
+MANAGER_ROLE = "Church Board"
 
 
 def _revoke_manager_role_if_unneeded(user):

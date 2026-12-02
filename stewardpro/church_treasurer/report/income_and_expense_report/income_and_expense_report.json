@@ -8,30 +8,16 @@
    "width": 100
   },
   {
-   "fieldname": "account",
-   "fieldtype": "Link",
-   "label": "Account",
-   "options": "Account",
-   "width": 140
-  },
-  {
-   "fieldname": "account_name",
+   "fieldname": "category",
    "fieldtype": "Data",
-   "label": "Account Name",
-   "width": 140
+   "label": "Category",
+   "width": 180
   },
   {
    "fieldname": "department",
    "fieldtype": "Link",
    "label": "Department",
    "options": "Church Department",
-   "width": 140
-  },
-  {
-   "fieldname": "project",
-   "fieldtype": "Link",
-   "label": "Project",
-   "options": "Project",
    "width": 140
   },
   {
@@ -48,7 +34,7 @@
  "doctype": "Report",
  "filters": [
   {
-   "default": "Monthly",
+   "default": "Annually",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",
@@ -72,11 +58,6 @@
    "fieldtype": "Link",
    "label": "Department",
    "options": "Church Department"
-  },
-  {
-   "fieldname": "project",
-   "fieldtype": "Data",
-   "label": "Project"
   }
  ],
  "is_standard": "Yes",
@@ -84,7 +65,7 @@
  "name": "Income and Expense Report",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "GL Entry",
+ "ref_doctype": "Collection Batch",
  "report_name": "Income and Expense Report",
  "report_type": "Script Report",
  "roles": [
@@ -92,7 +73,7 @@
    "role": "Church Treasurer"
   },
   {
-   "role": "Church Pastor"
+   "role": "Church Elder"
   },
   {
    "role": "Church Auditor"

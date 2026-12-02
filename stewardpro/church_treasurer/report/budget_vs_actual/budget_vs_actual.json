@@ -42,7 +42,7 @@
  "doctype_to_sync": [],
  "filters": [
   {
-   "default": "Monthly",
+   "default": "Annually",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",
@@ -89,7 +89,7 @@
  "report_type": "Script Report",
  "roles": [
   {
-   "role": "Church Department Manager"
+   "role": "Church Board"
   },
   {
    "role": "Church Treasurer"

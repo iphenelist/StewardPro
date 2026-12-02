@@ -40,7 +40,7 @@
    "options": "Church Member"
   },
   {
-   "description": "This user gets the Church Department Manager role and is limited to this department",
+   "description": "This user gets the Church Board role and is limited to this department",
    "fieldname": "manager_user",
    "fieldtype": "Link",
    "label": "Manager User",
