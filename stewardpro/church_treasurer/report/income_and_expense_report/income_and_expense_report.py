@@ -117,20 +117,20 @@ def _income_rows(context):
 
 
 def _expense_rows(context):
-	"""Expenses from approved/completed Expense Requests."""
+	"""Expenses from approved/completed Expense Requests, grouped by department."""
 	ExpReq = frappe.qb.DocType("Expense Request")
 	q = (
 		frappe.qb.from_(ExpReq)
 		.select(
 			ExpReq.department,
-			ExpReq.description.as_("category"),
+			ExpReq.department.as_("category"),
 			Sum(ExpReq.total_amount).as_("amount"),
 		)
 		.where(ExpReq.docstatus == 1)
 		.where(ExpReq.status.isin(["Approved", "Completed"]))
 		.where(ExpReq.request_date >= context.from_date)
 		.where(ExpReq.request_date <= context.to_date)
-		.groupby(ExpReq.department, ExpReq.description)
+		.groupby(ExpReq.department)
 		.orderby(ExpReq.department)
 	)
 	if context.departments is not None:

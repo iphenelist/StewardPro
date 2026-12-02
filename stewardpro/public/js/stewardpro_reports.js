@@ -11,12 +11,38 @@ stewardpro.reports.periods = [
 	"Annually",
 ];
 
-stewardpro.reports.filters = {
-	"Department Budget vs Actual": ["department"],
-	"Department Expenses and Projects": ["department"],
-	"Department Roster": ["department"],
-	"Member Giving Statement": ["member"],
-	"Project Cost and Materials Usage": ["project"],
+// Extra filter fields beyond period/from_date/to_date for each report.
+// Each entry is an array of filter descriptor objects.
+stewardpro.reports.extra_filters = {
+	"Budget vs Actual": [
+		{ fieldname: "department", label: "Department", fieldtype: "Link", options: "Church Department" },
+	],
+	"Member Contribution Report": [
+		{ fieldname: "member", label: "Member", fieldtype: "Link", options: "Church Member" },
+	],
+	"Department Expenses and Projects": [
+		{ fieldname: "department", label: "Department", fieldtype: "Link", options: "Church Department" },
+		{ fieldname: "project", label: "Project", fieldtype: "Data" },
+	],
+	"Collection Batch Summary": [
+		{
+			fieldname: "view",
+			label: "View",
+			fieldtype: "Select",
+			options: ["All Batches Summary", "Unremitted Only"],
+			default: "All Batches Summary",
+		},
+	],
+	"Member Directory Roster": [
+		{
+			fieldname: "view",
+			label: "View",
+			fieldtype: "Select",
+			options: ["Contact List", "By Department"],
+			default: "Contact List",
+		},
+		{ fieldname: "department", label: "Department", fieldtype: "Link", options: "Church Department" },
+	],
 };
 
 stewardpro.reports.week_start_day = "Sunday";
@@ -60,7 +86,6 @@ stewardpro.reports.apply_period = function (report, period) {
 		report.refresh();
 		return;
 	}
-
 	const range = stewardpro.reports.get_range(period, report.get_filter_value("to_date"));
 	report.set_filter_value(range);
 	report.refresh();
@@ -109,12 +134,13 @@ stewardpro.reports.make_settings = function (report_name) {
 		},
 	];
 
-	(stewardpro.reports.filters[report_name] || []).forEach((fieldname) => {
+	(stewardpro.reports.extra_filters[report_name] || []).forEach((descriptor) => {
 		filters.push({
-			fieldname,
-			label: __(fieldname === "member" ? "Member ID" : fieldname),
-			fieldtype: fieldname === "department" ? "Link" : "Data",
-			options: fieldname === "department" ? "Church Department" : undefined,
+			fieldname: descriptor.fieldname,
+			label: __(descriptor.label || descriptor.fieldname),
+			fieldtype: descriptor.fieldtype || "Data",
+			options: descriptor.options,
+			default: descriptor.default,
 		});
 	});
 
@@ -139,77 +165,26 @@ stewardpro.reports.make_settings = function (report_name) {
 				frappe.msgprint(__("Could not load the church reporting settings."));
 			}
 		},
-		after_datatable_render: () => stewardpro.reports.render_charts(report_name),
 	};
 };
 
-stewardpro.reports.render_charts = function (report_name) {
-	const report = frappe.query_report;
-	if (!report?.$report) return;
-
-	const request = (report._stewardproChartRequest || 0) + 1;
-	report._stewardproChartRequest = request;
-	report._stewardproCharts?.forEach((chart) => chart.destroy());
-	report._stewardproCharts = [];
-	report.$report.find(".stewardpro-report-charts").remove();
-
-	const host = $('<div class="stewardpro-report-charts"></div>');
-	report.$report.prepend(host);
-	frappe.call({
-		method: "stewardpro.stewardpro.reporting.get_report_charts",
-		args: { report_name, filters: report.get_filter_values() },
-		callback: (response) => {
-			if (report._stewardproChartRequest !== request) return;
-			const charts = response.message || [];
-			if (!charts.length) {
-				host.remove();
-				return;
-			}
-
-			charts.forEach((config, index) => {
-				const card = $('<section class="stewardpro-report-chart-card"></section>');
-				$("<h4></h4>").text(__(config.title)).appendTo(card);
-				const target = $('<div class="stewardpro-report-chart"></div>').appendTo(card);
-				host.append(card);
-				report._stewardproCharts.push(
-					frappe.ui.chart(target[0], {
-						type: config.type,
-						data: config.data,
-						height: 250,
-						colors: frappe.utils.get_chart_palette(),
-					})
-				);
-			});
-		},
-		error: (error) => {
-			if (report._stewardproChartRequest !== request) return;
-			console.error(`Could not load charts for ${report_name}`, error);
-			host.text(__("Unable to load report charts."));
-		},
-	});
-};
-
+// Church Secretary reports
 [
-	"Income Report",
-	"Expense Report",
-	"Member Contribution Report",
-	"Remittance Report",
-	"Financial Health Summary",
-	"Collection Batch Summary",
-	"Unremitted Liabilities",
-	"Budget vs Actual",
-	"Cash and Bank Position",
-	"Project Cost and Materials Usage",
 	"Membership Summary",
 	"Member Directory Roster",
-	"Department Roster",
 	"Baptisms Transfers and Changes",
 	"Inactive Members",
-	"Department Budget vs Actual",
-	"Department Expenses and Projects",
-	"Member Giving Statement",
 	"Giving Participation",
 	"Collection Audit Trail",
+	// Church Treasurer reports
+	"Income and Expense Report",
+	"Financial Health Summary",
+	"Member Contribution Report",
+	"Remittance Report",
+	"Cash and Bank Position",
+	"Collection Batch Summary",
+	"Budget vs Actual",
+	"Department Expenses and Projects",
 ].forEach((report_name) => {
 	frappe.query_reports[report_name] = stewardpro.reports.make_settings(report_name);
 });
