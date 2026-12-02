@@ -60,9 +60,9 @@
   },
   {
    "fieldname": "deposit_account",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "label": "Deposit Account (cash or bank)",
-   "options": "Account"
+   "options": ""
   },
   {
    "description": "Physical total counted. Must equal the total below before submit.",

@@ -3,7 +3,7 @@ from datetime import timedelta
 import frappe
 from frappe import _
 from frappe.query_builder import Order
-from frappe.query_builder.functions import Max, Sum
+from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
 
 _ROLES = ["Church Treasurer", "Church Auditor"]
@@ -17,12 +17,12 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 
 COLUMNS = [
-	_column("project", "Project", "Link", "Project"),
-	_column("item_code", "Item Code", "Link", "Item"),
-	_column("item_name", "Item Name"),
-	_column("quantity", "Quantity", "Float", width=110),
-	_column("material_value", "Material Value", "Currency", width=150),
-	_column("posted_expense", "Posted Expense", "Currency", width=150),
+	_column("project", "Project"),
+	_column("description", "Description"),
+	_column("department", "Department", "Link", "Church Department"),
+	_column("qty", "Qty", "Float", width=100),
+	_column("amount", "Amount", "Currency", width=150),
+	_column("status", "Status"),
 ]
 
 
@@ -66,70 +66,13 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
 		project=filters.get("project"),
 	)
-
-
-def _project_cost_rows(context):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	amount_expr = Sum(GLEntry.debit - GLEntry.credit)
-	q = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.select(GLEntry.project, amount_expr.as_("amount"))
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.project.isnotnull())
-		.where(GLEntry.project != "")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.groupby(GLEntry.project)
-		.orderby(amount_expr, order=Order.desc)
-	)
-	if context.project:
-		q = q.where(GLEntry.project == context.project)
-	return q.run(as_dict=True)
-
-
-def _project_material_rows(context):
-	StockEntryDetail = frappe.qb.DocType("Stock Entry Detail")
-	StockEntry = frappe.qb.DocType("Stock Entry")
-	material_expr = Sum(StockEntryDetail.basic_amount)
-	q = (
-		frappe.qb.from_(StockEntryDetail)
-		.inner_join(StockEntry)
-		.on(StockEntry.name == StockEntryDetail.parent)
-		.select(
-			StockEntryDetail.project,
-			StockEntryDetail.item_code,
-			Max(StockEntryDetail.item_name).as_("item_name"),
-			Sum(StockEntryDetail.qty).as_("quantity"),
-			material_expr.as_("material_value"),
-		)
-		.where(StockEntry.docstatus == 1)
-		.where(StockEntry.company == context.company)
-		.where(StockEntry.posting_date >= context.from_date)
-		.where(StockEntry.posting_date <= context.to_date)
-		.where(StockEntryDetail.project.isnotnull())
-		.where(StockEntryDetail.project != "")
-		.groupby(StockEntryDetail.project, StockEntryDetail.item_code)
-		.orderby(material_expr, order=Order.desc)
-	)
-	if context.project:
-		q = q.where(StockEntryDetail.project == context.project)
-	return q.run(as_dict=True)
 
 
 def _chart(title, chart_type, labels, datasets):
@@ -145,35 +88,58 @@ def _chart(title, chart_type, labels, datasets):
 
 def execute(filters=None):
 	context = _get_context(filters)
-	costs = _project_cost_rows(context)
-	materials = _project_material_rows(context)
-	rows = []
-	for row in costs:
-		rows.append(
-			frappe._dict(
-				project=row.project,
-				item_code=None,
-				item_name="Posted expense total",
-				quantity=None,
-				material_value=None,
-				posted_expense=flt(row.amount),
-			)
-		)
-	for row in materials:
-		rows.append(
-			frappe._dict(
-				project=row.project,
-				item_code=row.item_code,
-				item_name=row.item_name,
-				quantity=flt(row.quantity),
-				material_value=flt(row.material_value),
-				posted_expense=None,
-			)
-		)
+	rows = _run(context)
+	# aggregate by project for chart
+	project_totals = {}
+	for row in rows:
+		if row.amount and row.project:
+			project_totals[row.project] = project_totals.get(row.project, 0) + flt(row.amount)
 	chart = _chart(
 		"Cost by Project",
 		"bar",
-		[row.project for row in costs],
-		[("Posted Expense", [row.amount for row in costs])],
+		list(project_totals),
+		[("Amount", list(project_totals.values()))],
 	)
 	return COLUMNS, rows, None, chart, None
+
+
+def _run(context):
+	"""Expense Request items with a project assigned."""
+	ExpReq = frappe.qb.DocType("Expense Request")
+	ExpItem = frappe.qb.DocType("Expense Request Item")
+	amount_expr = Sum(ExpItem.amount)
+	qty_expr = Sum(ExpItem.qty)
+	q = (
+		frappe.qb.from_(ExpReq)
+		.inner_join(ExpItem)
+		.on(ExpItem.parent == ExpReq.name)
+		.select(
+			ExpReq.project,
+			ExpItem.description,
+			ExpReq.department,
+			qty_expr.as_("qty"),
+			amount_expr.as_("amount"),
+			ExpReq.status,
+		)
+		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.project.isnotnull())
+		.where(ExpReq.project != "")
+		.where(ExpReq.request_date >= context.from_date)
+		.where(ExpReq.request_date <= context.to_date)
+		.groupby(ExpReq.project, ExpItem.description, ExpReq.department, ExpReq.status)
+		.orderby(ExpReq.project)
+		.orderby(amount_expr, order=Order.desc)
+	)
+	if context.project:
+		q = q.where(ExpReq.project == context.project)
+	return [
+		frappe._dict(
+			project=row.project,
+			description=row.description,
+			department=row.department,
+			qty=flt(row.qty),
+			amount=flt(row.amount),
+			status=row.status,
+		)
+		for row in q.run(as_dict=True)
+	]

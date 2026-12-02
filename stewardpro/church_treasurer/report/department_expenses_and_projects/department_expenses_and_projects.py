@@ -18,11 +18,8 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 COLUMNS = [
 	_column("department", "Department", "Link", "Church Department"),
-	_column("project", "Project", "Link", "Project"),
-	_column("account", "Expense Account", "Link", "Account"),
-	_column("item_code", "Item Code", "Link", "Item"),
-	_column("quantity", "Quantity", "Float", width=110),
-	_column("material_value", "Material Value", "Currency", width=150),
+	_column("project", "Project"),
+	_column("description", "Description"),
 	_column("source", "Source"),
 	_column("status", "Request Status"),
 	_column("amount", "Amount", "Currency", width=150),
@@ -69,9 +66,6 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	roles = set(frappe.get_roles())
 	restricted_departments = None
 	if "Church Department Manager" in roles and not roles.intersection(
@@ -94,58 +88,12 @@ def _get_context(filters):
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
 		department=filters.get("department"),
 		departments=restricted_departments,
 		project=filters.get("project"),
 	)
-
-
-def _expense_report_rows(context):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	ChurchDept = frappe.qb.DocType("Church Department")
-	Project = frappe.qb.DocType("Project")
-	amount_expr = Sum(GLEntry.debit - GLEntry.credit)
-	q = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.left_join(ChurchDept)
-		.on(ChurchDept.cost_center == GLEntry.cost_center)
-		.left_join(Project)
-		.on(Project.name == GLEntry.project)
-		.select(
-			ChurchDept.name.as_("department"),
-			ChurchDept.department_name,
-			Account.name.as_("account"),
-			Account.account_name,
-			GLEntry.project,
-			Project.project_name,
-			amount_expr.as_("amount"),
-		)
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.groupby(
-			ChurchDept.name,
-			ChurchDept.department_name,
-			Account.name,
-			Account.account_name,
-			GLEntry.project,
-			Project.project_name,
-		)
-		.orderby(amount_expr, order=Order.desc)
-	)
-	if context.departments is not None:
-		if not context.departments:
-			return []
-		q = q.where(ChurchDept.name.isin(context.departments))
-	return q.run(as_dict=True)
 
 
 def _chart(title, chart_type, labels, datasets):
@@ -162,121 +110,66 @@ def _chart(title, chart_type, labels, datasets):
 def execute(filters=None):
 	context = _get_context(filters)
 	rows = _run(context)
-	accounts = {}
-	for row in _expense_report_rows(context):
-		label = row.account_name or row.account or "Unassigned"
-		accounts[label] = accounts.get(label, 0) + flt(row.amount)
+	# chart: spend by department
+	dept_totals = {}
+	for row in rows:
+		if row.amount:
+			dept_totals[row.department or "Unassigned"] = dept_totals.get(row.department or "Unassigned", 0) + flt(row.amount)
 	chart = _chart(
-		"Spend by Category",
+		"Spend by Department",
 		"bar",
-		list(accounts),
-		[("Expense", list(accounts.values()))],
+		list(dept_totals),
+		[("Expense", list(dept_totals.values()))],
 	)
 	return COLUMNS, rows, None, chart, None
 
 
 def _run(context):
-	rows = [
-		frappe._dict(
-			department=row.department,
-			project=row.project,
-			account=row.account,
-			item_code=None,
-			quantity=None,
-			material_value=None,
-			source="Posted Expense",
-			status=None,
-			amount=flt(row.amount),
-		)
-		for row in _expense_report_rows(context)
-	]
-
 	ExpenseRequest = frappe.qb.DocType("Expense Request")
-	eq = (
+	ExpenseRequestItem = frappe.qb.DocType("Expense Request Item")
+	amount_expr = Sum(ExpenseRequestItem.amount)
+	q = (
 		frappe.qb.from_(ExpenseRequest)
+		.inner_join(ExpenseRequestItem)
+		.on(ExpenseRequestItem.parent == ExpenseRequest.name)
 		.select(
-			ExpenseRequest.name,
 			ExpenseRequest.department,
 			ExpenseRequest.project,
-			ExpenseRequest.total_amount,
+			ExpenseRequestItem.description.as_("description"),
 			ExpenseRequest.status,
+			amount_expr.as_("amount"),
 		)
-		.where(ExpenseRequest.company == context.company)
+		.where(ExpenseRequest.docstatus == 1)
+		.where(
+			ExpenseRequest.status.isin(["Pending Board Approval", "Pending Treasurer Approval", "Approved", "Completed"])
+		)
 		.where(ExpenseRequest.request_date >= context.from_date)
 		.where(ExpenseRequest.request_date <= context.to_date)
-		.where(
-			ExpenseRequest.status.isin(["Pending Board Approval", "Pending Treasurer Approval", "Approved"])
+		.groupby(
+			ExpenseRequest.department,
+			ExpenseRequest.project,
+			ExpenseRequestItem.description,
+			ExpenseRequest.status,
 		)
-		.orderby(ExpenseRequest.request_date)
-		.orderby(ExpenseRequest.name)
+		.orderby(ExpenseRequest.department)
+		.orderby(amount_expr, order=Order.desc)
 	)
 	if context.departments is not None:
 		if not context.departments:
-			return rows
-		eq = eq.where(ExpenseRequest.department.isin(context.departments))
+			return []
+		q = q.where(ExpenseRequest.department.isin(context.departments))
 	elif context.department:
-		eq = eq.where(ExpenseRequest.department == context.department)
-	requests = eq.run(as_dict=True)
-	rows.extend(
+		q = q.where(ExpenseRequest.department == context.department)
+	if context.project:
+		q = q.where(ExpenseRequest.project == context.project)
+	return [
 		frappe._dict(
 			department=row.department,
 			project=row.project,
-			account=None,
-			item_code=None,
-			quantity=None,
-			material_value=None,
-			source="Open Request",
+			description=row.description,
+			source="Expense Request",
 			status=row.status,
-			amount=flt(row.total_amount),
+			amount=flt(row.amount),
 		)
-		for row in requests
-	)
-
-	StockEntryDetail = frappe.qb.DocType("Stock Entry Detail")
-	StockEntry = frappe.qb.DocType("Stock Entry")
-	ChurchDeptMat = frappe.qb.DocType("Church Department")
-	mat_value_expr = Sum(StockEntryDetail.basic_amount)
-	mq = (
-		frappe.qb.from_(StockEntryDetail)
-		.inner_join(StockEntry)
-		.on(StockEntry.name == StockEntryDetail.parent)
-		.left_join(ChurchDeptMat)
-		.on(ChurchDeptMat.cost_center == StockEntryDetail.cost_center)
-		.select(
-			ChurchDeptMat.name.as_("department"),
-			StockEntryDetail.project,
-			StockEntryDetail.item_code,
-			Sum(StockEntryDetail.qty).as_("quantity"),
-			mat_value_expr.as_("material_value"),
-		)
-		.where(StockEntry.docstatus == 1)
-		.where(StockEntry.company == context.company)
-		.where(StockEntry.posting_date >= context.from_date)
-		.where(StockEntry.posting_date <= context.to_date)
-		.where(StockEntryDetail.project.isnotnull())
-		.where(StockEntryDetail.project != "")
-		.groupby(ChurchDeptMat.name, StockEntryDetail.project, StockEntryDetail.item_code)
-		.orderby(mat_value_expr, order=Order.desc)
-	)
-	if context.departments is not None:
-		if not context.departments:
-			return rows
-		mq = mq.where(ChurchDeptMat.name.isin(context.departments))
-	elif context.department:
-		mq = mq.where(ChurchDeptMat.name == context.department)
-	materials = mq.run(as_dict=True)
-	rows.extend(
-		frappe._dict(
-			department=row.department,
-			project=row.project,
-			account=None,
-			item_code=row.item_code,
-			quantity=flt(row.quantity),
-			material_value=flt(row.material_value),
-			source="Stock Issued",
-			status=None,
-			amount=None,
-		)
-		for row in materials
-	)
-	return rows
+		for row in q.run(as_dict=True)
+	]

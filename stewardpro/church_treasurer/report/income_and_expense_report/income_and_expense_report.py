@@ -2,7 +2,6 @@ from datetime import date, timedelta
 
 import frappe
 from frappe import _
-from frappe.query_builder import Order
 from frappe.query_builder.functions import CustomFunction as _CustomFn
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
@@ -21,10 +20,8 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 COLUMNS = [
 	_column("type", "Type", width=100),
-	_column("account", "Account", "Link", "Account"),
-	_column("account_name", "Account Name"),
+	_column("category", "Category"),
 	_column("department", "Department", "Link", "Church Department"),
-	_column("project", "Project", "Link", "Project"),
 	_column("amount", "Amount", "Currency", width=150),
 ]
 
@@ -69,110 +66,79 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	restricted_departments = None
 	if filters.get("department"):
 		restricted_departments = [filters.department]
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
 		department=filters.get("department"),
 		departments=restricted_departments,
-		project=filters.get("project"),
 	)
 
 
-def _gl_rows(context, root_type, group_by):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	q = frappe.qb.from_(GLEntry).inner_join(Account).on(Account.name == GLEntry.account)
-	if group_by == "account":
-		key_expr = Account.name
-		label_expr = Account.account_name
-		group_fields = [Account.name, Account.account_name]
-	elif group_by == "department":
-		ChurchDept = frappe.qb.DocType("Church Department")
-		q = q.left_join(ChurchDept).on(ChurchDept.cost_center == GLEntry.cost_center)
-		key_expr = ChurchDept.name
-		label_expr = ChurchDept.department_name
-		group_fields = [ChurchDept.name, ChurchDept.department_name]
-		if context.departments is not None:
-			if not context.departments:
-				return []
-			q = q.where(ChurchDept.name.isin(context.departments))
-	elif group_by == "month":
-		date_expr = _DateFmt(GLEntry.posting_date, "%%Y-%%m")
-		key_expr = date_expr
-		label_expr = date_expr
-		group_fields = [date_expr]
-	return (
-		q.select(
-			key_expr.as_("key"),
-			label_expr.as_("label"),
-			Sum(GLEntry.credit - GLEntry.debit).as_("income"),
-			Sum(GLEntry.debit - GLEntry.credit).as_("expense"),
+def _income_rows(context):
+	"""Income from Collection Contributions grouped by service type (category)."""
+	CB = frappe.qb.DocType("Collection Batch")
+	CC = frappe.qb.DocType("Collection Contribution")
+	tithe_expr = Sum(CC.tithe_amount)
+	offering_expr = Sum(CC.offering_amount)
+	rows = (
+		frappe.qb.from_(CC)
+		.inner_join(CB)
+		.on(CB.name == CC.parent)
+		.select(
+			CB.service_type.as_("category"),
+			tithe_expr.as_("tithe"),
+			offering_expr.as_("offering"),
 		)
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.where(Account.root_type == root_type)
-		.groupby(*group_fields)
-		.orderby(key_expr)
+		.where(CB.docstatus == 1)
+		.where(CB.collection_date >= context.from_date)
+		.where(CB.collection_date <= context.to_date)
+		.groupby(CB.service_type)
+		.orderby(CB.service_type)
 		.run(as_dict=True)
 	)
+	out = []
+	for row in rows:
+		if flt(row.tithe):
+			out.append(
+				frappe._dict(type="Income", category=_("Tithe") + f" ({row.category})", department=None, amount=flt(row.tithe))
+			)
+		if flt(row.offering):
+			out.append(
+				frappe._dict(type="Income", category=_("Offering") + f" ({row.category})", department=None, amount=flt(row.offering))
+			)
+	return out
 
 
 def _expense_rows(context):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	ChurchDept = frappe.qb.DocType("Church Department")
-	Project = frappe.qb.DocType("Project")
-	amount_expr = Sum(GLEntry.debit - GLEntry.credit)
+	"""Expenses from approved/completed Expense Requests."""
+	ExpReq = frappe.qb.DocType("Expense Request")
 	q = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.left_join(ChurchDept)
-		.on(ChurchDept.cost_center == GLEntry.cost_center)
-		.left_join(Project)
-		.on(Project.name == GLEntry.project)
+		frappe.qb.from_(ExpReq)
 		.select(
-			ChurchDept.name.as_("department"),
-			ChurchDept.department_name,
-			Account.name.as_("account"),
-			Account.account_name,
-			GLEntry.project,
-			Project.project_name,
-			amount_expr.as_("amount"),
+			ExpReq.department,
+			ExpReq.description.as_("category"),
+			Sum(ExpReq.total_amount).as_("amount"),
 		)
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.groupby(
-			ChurchDept.name,
-			ChurchDept.department_name,
-			Account.name,
-			Account.account_name,
-			GLEntry.project,
-			Project.project_name,
-		)
-		.orderby(amount_expr, order=Order.desc)
+		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.request_date >= context.from_date)
+		.where(ExpReq.request_date <= context.to_date)
+		.groupby(ExpReq.department, ExpReq.description)
+		.orderby(ExpReq.department)
 	)
 	if context.departments is not None:
 		if not context.departments:
 			return []
-		q = q.where(ChurchDept.name.isin(context.departments))
-	if context.project:
-		q = q.where(GLEntry.project == context.project)
-	return q.run(as_dict=True)
+		q = q.where(ExpReq.department.isin(context.departments))
+	return [
+		frappe._dict(type="Expense", category=row.category, department=row.department, amount=flt(row.amount))
+		for row in q.run(as_dict=True)
+	]
 
 
 def _month_labels(context):
@@ -199,64 +165,27 @@ def _chart(title, chart_type, labels, datasets):
 	}
 
 
-def _rows_by_key(rows, key_field, value_field):
-	return {str(row.get(key_field) or "Not Recorded"): flt(row.get(value_field)) for row in rows}
-
-
-def _series_for_labels(rows, label_field, value_field, labels, series_name):
-	values = _rows_by_key(rows, label_field, value_field)
-	return series_name, [values.get(str(label), 0) for label in labels]
-
-
 def execute(filters=None):
 	context = _get_context(filters)
-	rows = _run(context)
-	summary = _summary(rows, context.company)
-	by_account = _gl_rows(context, "Income", "account")
-	chart = _chart(
-		"Income by Account",
-		"pie",
-		[row.label for row in by_account],
-		[("Income", [flt(row.income) for row in by_account])],
-	)
-	return COLUMNS, rows, None, chart, summary
-
-
-def _run(context):
-	income_rows = _gl_rows(context, "Income", "account")
+	income_rows = _income_rows(context)
 	expense_rows = _expense_rows(context)
-	rows = []
-	for row in income_rows:
-		rows.append(
-			frappe._dict(
-				type="Income",
-				account=row.key,
-				account_name=row.label,
-				department=None,
-				project=None,
-				amount=flt(row.income),
-			)
-		)
-	for row in expense_rows:
-		rows.append(
-			frappe._dict(
-				type="Expense",
-				account=row.account,
-				account_name=row.account_name,
-				department=row.department,
-				project=row.project,
-				amount=flt(row.amount),
-			)
-		)
-	return rows
+	rows = income_rows + expense_rows
 
-
-def _summary(rows, company):
-	total_income = flt(sum(flt(r.amount) for r in rows if r.get("type") == "Income"))
-	total_expense = flt(sum(flt(r.amount) for r in rows if r.get("type") == "Expense"))
+	total_income = flt(sum(r.amount for r in income_rows))
+	total_expense = flt(sum(r.amount for r in expense_rows))
 	net = flt(total_income - total_expense)
-	currency = frappe.get_cached_value("Company", company, "default_currency") if company else None
-	return [
+
+	# pie chart of income by category
+	labels = [r.category for r in income_rows]
+	chart = _chart(
+		"Income by Category",
+		"pie",
+		labels,
+		[("Income", [r.amount for r in income_rows])],
+	)
+	settings = frappe.get_cached_doc("Church Settings")
+	currency = settings.currency or None
+	summary = [
 		{"value": total_income, "label": _("Total Income"), "datatype": "Currency", "currency": currency},
 		{"value": total_expense, "label": _("Total Expense"), "datatype": "Currency", "currency": currency},
 		{
@@ -267,3 +196,4 @@ def _summary(rows, company):
 			"indicator": "Green" if net >= 0 else "Red",
 		},
 	]
+	return COLUMNS, rows, None, chart, summary

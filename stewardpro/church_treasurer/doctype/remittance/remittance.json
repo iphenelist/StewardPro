@@ -61,9 +61,9 @@
   },
   {
    "fieldname": "payment_account",
-   "fieldtype": "Link",
+   "fieldtype": "Data",
    "label": "Paid From (bank or cash)",
-   "options": "Account"
+   "options": ""
   },
   {
    "fieldname": "reference_no",

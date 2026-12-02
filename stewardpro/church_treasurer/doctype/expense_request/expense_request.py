@@ -181,14 +181,3 @@ class ExpenseRequest(Document):
 		self.status = "Completed"
 		self.save_workflow_change()
 
-	@frappe.whitelist()
-	def create_erpnext_transactions(self):
-		"""Create ERPNext Stock Entry and/or Purchase Invoice/Payment Entry for this request."""
-		self.check_permission("write")
-		self.reload()
-		self.ensure_workflow_role(TREASURER_ROLE)
-		if self.status != "Approved":
-			frappe.throw(_("Only Approved Expense Requests can generate ERPNext transactions"))
-		# TODO: implement Stock Entry creation for stock items and
-		# Purchase Invoice + Payment Entry for non-stock items.
-		frappe.throw(_("ERPNext transaction creation is not yet implemented for this request"))

@@ -64,9 +64,6 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	roles = set(frappe.get_roles())
 	restricted_departments = None
 	if "Church Department Manager" in roles and not roles.intersection(
@@ -89,7 +86,6 @@ def _get_context(filters):
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
 		department=filters.get("department"),
@@ -110,30 +106,26 @@ def _run(context):
 	departments = frappe.get_all(
 		"Church Department",
 		filters=dept_filters,
-		fields=["name", "department_name", "annual_budget", "cost_center"],
+		fields=["name", "department_name", "annual_budget"],
 		order_by="department_name asc",
 	)
 	if not departments:
 		return []
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	ChurchDept = frappe.qb.DocType("Church Department")
-	actuals = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.inner_join(ChurchDept)
-		.on(ChurchDept.cost_center == GLEntry.cost_center)
-		.select(ChurchDept.name.as_("department"), Sum(GLEntry.debit - GLEntry.credit).as_("actual"))
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.groupby(ChurchDept.name)
-		.run(as_dict=True)
+	ExpReq = frappe.qb.DocType("Expense Request")
+	q = (
+		frappe.qb.from_(ExpReq)
+		.select(ExpReq.department, Sum(ExpReq.total_amount).as_("actual"))
+		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.request_date >= context.from_date)
+		.where(ExpReq.request_date <= context.to_date)
+		.groupby(ExpReq.department)
 	)
-	actual_by_department = {row.department: flt(row.actual) for row in actuals}
+	if context.departments is not None:
+		q = q.where(ExpReq.department.isin(context.departments))
+	elif context.department:
+		q = q.where(ExpReq.department == context.department)
+	actual_by_department = {row.department: flt(row.actual) for row in q.run(as_dict=True)}
 	output = []
 	for department in departments:
 		annual = flt(department.annual_budget)

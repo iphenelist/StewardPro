@@ -4,10 +4,7 @@ from datetime import date, timedelta
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Coalesce, Sum
-from frappe.query_builder.functions import CustomFunction as _CustomFn
 from frappe.utils import flt, getdate, nowdate
-
-_DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
 _ROLES = ["Church Treasurer", "Church Pastor", "Church Board"]
 
@@ -66,68 +63,76 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
-		department=None,
-		departments=None,
 	)
-
-
-def _account_balance(account, company, on_date, root_type=None):
-	if not account:
-		return 0
-	GLEntry = frappe.qb.DocType("GL Entry")
-	result = (
-		frappe.qb.from_(GLEntry)
-		.select(Coalesce(Sum(GLEntry.debit - GLEntry.credit), 0).as_("balance"))
-		.where(GLEntry.account == account)
-		.where(GLEntry.company == company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(GLEntry.posting_date <= on_date)
-		.run()
-	)
-	balance = flt(result[0][0] if result else 0)
-	if root_type == "Liability":
-		return -balance
-	return balance
 
 
 def _is_leap_year(year):
 	return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 
 
+def _total_collections(context):
+	CB = frappe.qb.DocType("Collection Batch")
+	result = (
+		frappe.qb.from_(CB)
+		.select(Coalesce(Sum(CB.total_tithe + CB.total_conference_offering + CB.total_local_offering), 0))
+		.where(CB.docstatus == 1)
+		.where(CB.collection_date >= context.from_date)
+		.where(CB.collection_date <= context.to_date)
+		.run()
+	)
+	return flt(result[0][0] if result else 0)
+
+
+def _total_remitted(context):
+	Rem = frappe.qb.DocType("Remittance")
+	result = (
+		frappe.qb.from_(Rem)
+		.select(Coalesce(Sum(Rem.total_remittance), 0))
+		.where(Rem.docstatus == 1)
+		.where(Rem.remittance_date >= context.from_date)
+		.where(Rem.remittance_date <= context.to_date)
+		.run()
+	)
+	return flt(result[0][0] if result else 0)
+
+
+def _total_expenses(context):
+	ExpReq = frappe.qb.DocType("Expense Request")
+	result = (
+		frappe.qb.from_(ExpReq)
+		.select(Coalesce(Sum(ExpReq.total_amount), 0))
+		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.request_date >= context.from_date)
+		.where(ExpReq.request_date <= context.to_date)
+		.run()
+	)
+	return flt(result[0][0] if result else 0)
+
+
 def _department_budget_rows(context):
 	departments = frappe.get_all(
 		"Church Department",
 		filters={"is_active": 1},
-		fields=["name", "department_name", "annual_budget", "cost_center"],
+		fields=["name", "annual_budget"],
 		order_by="department_name asc",
 	)
 	if not departments:
 		return []
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	ChurchDept = frappe.qb.DocType("Church Department")
+	ExpReq = frappe.qb.DocType("Expense Request")
 	actuals = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.inner_join(ChurchDept)
-		.on(ChurchDept.cost_center == GLEntry.cost_center)
-		.select(ChurchDept.name.as_("department"), Sum(GLEntry.debit - GLEntry.credit).as_("actual"))
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.groupby(ChurchDept.name)
+		frappe.qb.from_(ExpReq)
+		.select(ExpReq.department, Sum(ExpReq.total_amount).as_("actual"))
+		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.request_date >= context.from_date)
+		.where(ExpReq.request_date <= context.to_date)
+		.groupby(ExpReq.department)
 		.run(as_dict=True)
 	)
 	actual_by_department = {row.department: flt(row.actual) for row in actuals}
@@ -142,17 +147,7 @@ def _department_budget_rows(context):
 				days_in_year = 366 if _is_leap_year(year) else 365
 				prorated += annual * ((overlap_end - overlap_start).days + 1) / days_in_year
 		actual = actual_by_department.get(department.name, 0)
-		budget = round(prorated, 2)
-		output.append(
-			frappe._dict(
-				department=department.name,
-				department_name=department.department_name,
-				budget=budget,
-				actual=actual,
-				remaining=budget - actual,
-				used_percent=(actual / budget * 100) if budget else 0,
-			)
-		)
+		output.append(frappe._dict(budget=round(prorated, 2), actual=actual))
 	return output
 
 
@@ -163,17 +158,13 @@ def _unremitted_batches(context, all_dates=False):
 		.select(
 			CB.name.as_("batch"),
 			CB.collection_date,
-			CB.total_tithe.as_("tithe"),
-			CB.total_conference_offering.as_("conference_offering"),
 			(CB.total_tithe + CB.total_conference_offering).as_("amount"),
 		)
 		.where(CB.docstatus == 1)
-		.where(CB.company == context.company)
 		.where(CB.collection_date <= context.to_date)
 		.where((CB.remittance.isnull()) | (CB.remittance == ""))
 		.where((CB.total_tithe != 0) | (CB.total_conference_offering != 0))
 		.orderby(CB.collection_date)
-		.orderby(CB.name)
 	)
 	if not all_dates:
 		q = q.where(CB.collection_date >= context.from_date)
@@ -181,60 +172,18 @@ def _unremitted_batches(context, all_dates=False):
 
 
 def _remittance_due_date(collection_date, remittance_day):
+	from calendar import monthrange as _mr
+
 	collection_date = getdate(collection_date)
-	day = min(max(int(remittance_day or 10), 1), monthrange(collection_date.year, collection_date.month)[1])
+	day = min(max(int(remittance_day or 10), 1), _mr(collection_date.year, collection_date.month)[1])
 	due_date = date(collection_date.year, collection_date.month, day)
 	if due_date < collection_date:
 		next_month = date(
 			collection_date.year + (collection_date.month == 12), collection_date.month % 12 + 1, 1
 		)
-		day = min(max(int(remittance_day or 10), 1), monthrange(next_month.year, next_month.month)[1])
+		day = min(max(int(remittance_day or 10), 1), _mr(next_month.year, next_month.month)[1])
 		due_date = date(next_month.year, next_month.month, day)
 	return due_date
-
-
-def _gl_monthly(context, root_type):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	date_expr = _DateFmt(GLEntry.posting_date, "%%Y-%%m")
-	return (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.select(
-			date_expr.as_("key"),
-			Sum(GLEntry.credit - GLEntry.debit).as_("income"),
-			Sum(GLEntry.debit - GLEntry.credit).as_("expense"),
-		)
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.where(Account.root_type == root_type)
-		.groupby(date_expr)
-		.orderby(date_expr)
-		.run(as_dict=True)
-	)
-
-
-def _cash_reserve_trend(context):
-	cash_account = context.settings.default_cash_account
-	tithe_account = context.settings.tithe_payable_account
-	conference_account = context.settings.conference_offering_payable_account
-	dates = []
-	current = context.from_date.replace(day=1)
-	end = context.to_date
-	while current <= end:
-		month_end = min(date(current.year, current.month, monthrange(current.year, current.month)[1]), end)
-		cash = _account_balance(cash_account, context.company, month_end)
-		tithe = _account_balance(tithe_account, context.company, month_end, "Liability")
-		conference = _account_balance(conference_account, context.company, month_end, "Liability")
-		dates.append((current.strftime("%Y-%m"), cash - max(0, tithe) - max(0, conference)))
-		if current.month == 12:
-			current = date(current.year + 1, 1, 1)
-		else:
-			current = date(current.year, current.month + 1, 1)
-	return dates
 
 
 def _month_labels(context):
@@ -261,97 +210,75 @@ def _chart(title, chart_type, labels, datasets):
 	}
 
 
-def _rows_by_key(rows, key_field, value_field):
-	return {str(row.get(key_field) or "Not Recorded"): flt(row.get(value_field)) for row in rows}
-
-
-def _series_for_labels(rows, label_field, value_field, labels, series_name):
-	values = _rows_by_key(rows, label_field, value_field)
-	return series_name, [values.get(str(label), 0) for label in labels]
-
-
 def execute(filters=None):
 	context = _get_context(filters)
 	rows = _run(context)
 	months = _month_labels(context)
-	income = _gl_monthly(context, "Income")
-	expense = _gl_monthly(context, "Expense")
+	# Monthly collections and remittances for chart
+	CB = frappe.qb.DocType("Collection Batch")
+	_DateFmt = __import__("frappe.query_builder.functions", fromlist=["CustomFunction"]).CustomFunction(
+		"DATE_FORMAT", ["date_field", "fmt"]
+	)
+	monthly_income = (
+		frappe.qb.from_(CB)
+		.select(
+			_DateFmt(CB.collection_date, "%%Y-%%m").as_("key"),
+			Sum(CB.total_tithe + CB.total_conference_offering + CB.total_local_offering).as_("amount"),
+		)
+		.where(CB.docstatus == 1)
+		.where(CB.collection_date >= context.from_date)
+		.where(CB.collection_date <= context.to_date)
+		.groupby(_DateFmt(CB.collection_date, "%%Y-%%m"))
+		.orderby(_DateFmt(CB.collection_date, "%%Y-%%m"))
+		.run(as_dict=True)
+	)
+	income_by_month = {r.key: flt(r.amount) for r in monthly_income}
 	chart = _chart(
-		"Income vs Expense",
+		"Monthly Collections",
 		"bar",
 		months,
-		[
-			_series_for_labels(income, "key", "income", months, "Income"),
-			_series_for_labels(expense, "key", "expense", months, "Expense"),
-		],
+		[("Collections", [income_by_month.get(m, 0) for m in months])],
 	)
 	return COLUMNS, rows, None, chart, None
 
 
 def _run(context):
-	GLEntry = frappe.qb.DocType("GL Entry")
-	Account = frappe.qb.DocType("Account")
-	income_result = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.select(Coalesce(Sum(GLEntry.credit - GLEntry.debit), 0).as_("amount"))
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Income")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.run()
-	)
-	income = flt(income_result[0][0] if income_result else 0)
-	expense_result = (
-		frappe.qb.from_(GLEntry)
-		.inner_join(Account)
-		.on(Account.name == GLEntry.account)
-		.select(Coalesce(Sum(GLEntry.debit - GLEntry.credit), 0).as_("amount"))
-		.where(GLEntry.company == context.company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(Account.root_type == "Expense")
-		.where(GLEntry.posting_date >= context.from_date)
-		.where(GLEntry.posting_date <= context.to_date)
-		.run()
-	)
-	expense = flt(expense_result[0][0] if expense_result else 0)
-	cash_balance = _account_balance(context.settings.default_cash_account, context.company, context.to_date)
-	tithe_held = _account_balance(
-		context.settings.tithe_payable_account, context.company, context.to_date, "Liability"
-	)
-	conference_held = _account_balance(
-		context.settings.conference_offering_payable_account, context.company, context.to_date, "Liability"
-	)
-	liabilities = max(0, tithe_held) + max(0, conference_held)
-	local_balance = cash_balance - liabilities
+	income = _total_collections(context)
+	expense = _total_expenses(context)
+	remitted = _total_remitted(context)
+	surplus = income - expense
 	days = max(1, (context.to_date - context.from_date).days + 1)
-	average_monthly_expense = flt(expense) / max(days / 30.4375, 1)
-	months_covered = local_balance / average_monthly_expense if average_monthly_expense else 0
+	average_monthly_expense = expense / max(days / 30.4375, 1)
+	local_fund = income - remitted
+	months_covered = local_fund / average_monthly_expense if average_monthly_expense else 0
 	budgets = _department_budget_rows(context)
 	total_budget = sum(row.budget for row in budgets)
 	total_expense_dept = sum(row.actual for row in budgets)
 	overdue = sum(
-		row.amount
+		flt(row.amount)
 		for row in _unremitted_batches(context, all_dates=True)
 		if _remittance_due_date(row.collection_date, context.settings.remittance_day) < context.to_date
 	)
 	return [
-		frappe._dict(indicator="Income", value=flt(income), details="Posted Income accounts"),
-		frappe._dict(indicator="Expense", value=flt(expense), details="Posted Expense accounts"),
+		frappe._dict(indicator="Total Collections", value=income, details="Submitted Collection Batches"),
+		frappe._dict(indicator="Total Expenses", value=expense, details="Approved/Completed Expense Requests"),
 		frappe._dict(
-			indicator="Surplus / (Deficit)", value=flt(income) - flt(expense), details="Income less expense"
+			indicator="Surplus / (Deficit)", value=surplus, details="Collections less expenses"
+		),
+		frappe._dict(
+			indicator="Total Remitted to Conference",
+			value=remitted,
+			details="Submitted Remittances in period",
 		),
 		frappe._dict(
 			indicator="Local Fund Balance",
-			value=local_balance,
-			details="Cash less restricted Tithe and Conference Offering",
+			value=local_fund,
+			details="Total collected less amount remitted",
 		),
 		frappe._dict(
 			indicator="Months of Expenses Covered",
 			value=months_covered,
-			details="Local funds divided by average monthly expense",
+			details="Local fund divided by average monthly expense",
 		),
 		frappe._dict(
 			indicator="Budget Variance",
@@ -359,16 +286,8 @@ def _run(context):
 			details="Prorated department budget less actual expenses",
 		),
 		frappe._dict(
-			indicator="Tithe Held", value=max(0, tithe_held), details="Current Tithe Payable balance"
-		),
-		frappe._dict(
-			indicator="Conference Offering Held",
-			value=max(0, conference_held),
-			details="Current Conference Offering Payable balance",
-		),
-		frappe._dict(
 			indicator="Overdue Remittances",
 			value=overdue,
-			details="Unremitted Tithe and Conference Offering past due",
+			details="Unremitted Tithe and Conference Offering past due date",
 		),
 	]

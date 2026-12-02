@@ -6,7 +6,6 @@ app_email = "innocentphenelist@gmail.com"
 app_license = "mit"
 app_logo_url = "/assets/stewardpro/images/logo.svg"
 
-required_apps = ["frappe/erpnext"]
 
 add_to_apps_screen = [
 	{

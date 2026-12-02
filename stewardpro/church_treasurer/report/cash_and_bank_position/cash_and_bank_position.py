@@ -4,7 +4,10 @@ from datetime import date, timedelta
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Coalesce, Sum
+from frappe.query_builder.functions import CustomFunction as _CustomFn
 from frappe.utils import flt, getdate, nowdate
+
+_DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
 _ROLES = ["Church Treasurer", "Church Auditor"]
 
@@ -17,10 +20,11 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 
 COLUMNS = [
-	_column("account", "Account", "Link", "Account"),
-	_column("account_name", "Account Name"),
-	_column("account_type", "Type"),
-	_column("balance", "Balance", "Currency", width=150),
+	_column("period", "Period"),
+	_column("collections", "Collections Received", "Currency", width=160),
+	_column("remitted", "Remitted to Conference", "Currency", width=160),
+	_column("expenses", "Local Expenses", "Currency", width=150),
+	_column("balance", "Estimated Balance", "Currency", width=150),
 ]
 
 
@@ -64,49 +68,12 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
-	if not company:
-		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=company,
 		from_date=start,
 		to_date=end,
 	)
-
-
-def _account_balance(account, company, on_date):
-	if not account:
-		return 0
-	GLEntry = frappe.qb.DocType("GL Entry")
-	result = (
-		frappe.qb.from_(GLEntry)
-		.select(Coalesce(Sum(GLEntry.debit - GLEntry.credit), 0).as_("balance"))
-		.where(GLEntry.account == account)
-		.where(GLEntry.company == company)
-		.where(GLEntry.is_cancelled == 0)
-		.where(GLEntry.posting_date <= on_date)
-		.run()
-	)
-	return flt(result[0][0] if result else 0)
-
-
-def _cash_accounts(context):
-	accounts = frappe.get_all(
-		"Account",
-		filters={
-			"company": context.company,
-			"is_group": 0,
-			"disabled": 0,
-			"account_type": ["in", ["Cash", "Bank"]],
-		},
-		fields=["name", "account_name", "account_type"],
-		order_by="account_type, account_name",
-	)
-	for account in accounts:
-		account.balance = _account_balance(account.name, context.company, context.to_date)
-	return accounts
 
 
 def _month_labels(context):
@@ -135,21 +102,82 @@ def _chart(title, chart_type, labels, datasets):
 
 def execute(filters=None):
 	context = _get_context(filters)
-	accounts = _cash_accounts(context)
-	rows = [
-		frappe._dict(
-			account=row.name,
-			account_name=row.account_name,
-			account_type=row.account_type,
-			balance=flt(row.balance),
+	CB = frappe.qb.DocType("Collection Batch")
+	Rem = frappe.qb.DocType("Remittance")
+	ExpReq = frappe.qb.DocType("Expense Request")
+
+	monthly_collections = {
+		r.key: flt(r.amount)
+		for r in (
+			frappe.qb.from_(CB)
+			.select(
+				_DateFmt(CB.collection_date, "%%Y-%%m").as_("key"),
+				Sum(CB.total_tithe + CB.total_conference_offering + CB.total_local_offering).as_("amount"),
+			)
+			.where(CB.docstatus == 1)
+			.where(CB.collection_date >= context.from_date)
+			.where(CB.collection_date <= context.to_date)
+			.groupby(_DateFmt(CB.collection_date, "%%Y-%%m"))
+			.run(as_dict=True)
 		)
-		for row in accounts
-	]
-	labels = _month_labels(context)
-	trend = []
-	for label in labels:
-		year, month = (int(p) for p in label.split("-"))
-		month_end = min(date(year, month, monthrange(year, month)[1]), context.to_date)
-		trend.append(sum(_account_balance(a.name, context.company, month_end) for a in accounts))
-	chart = _chart("Cash and Bank Balance Trend", "line", labels, [("Balance", trend)])
+	}
+	monthly_remitted = {
+		r.key: flt(r.amount)
+		for r in (
+			frappe.qb.from_(Rem)
+			.select(
+				_DateFmt(Rem.remittance_date, "%%Y-%%m").as_("key"),
+				Sum(Rem.total_remittance).as_("amount"),
+			)
+			.where(Rem.docstatus == 1)
+			.where(Rem.remittance_date >= context.from_date)
+			.where(Rem.remittance_date <= context.to_date)
+			.groupby(_DateFmt(Rem.remittance_date, "%%Y-%%m"))
+			.run(as_dict=True)
+		)
+	}
+	monthly_expenses = {
+		r.key: flt(r.amount)
+		for r in (
+			frappe.qb.from_(ExpReq)
+			.select(
+				_DateFmt(ExpReq.request_date, "%%Y-%%m").as_("key"),
+				Sum(ExpReq.total_amount).as_("amount"),
+			)
+			.where(ExpReq.docstatus == 1)
+			.where(ExpReq.status.isin(["Approved", "Completed"]))
+			.where(ExpReq.request_date >= context.from_date)
+			.where(ExpReq.request_date <= context.to_date)
+			.groupby(_DateFmt(ExpReq.request_date, "%%Y-%%m"))
+			.run(as_dict=True)
+		)
+	}
+
+	months = _month_labels(context)
+	rows = []
+	running_balance = 0.0
+	for m in months:
+		coll = monthly_collections.get(m, 0)
+		rem = monthly_remitted.get(m, 0)
+		exp = monthly_expenses.get(m, 0)
+		running_balance += coll - rem - exp
+		rows.append(
+			frappe._dict(
+				period=m,
+				collections=coll,
+				remitted=rem,
+				expenses=exp,
+				balance=round(running_balance, 2),
+			)
+		)
+
+	chart = _chart(
+		"Collections vs Remittances",
+		"bar",
+		months,
+		[
+			("Collections", [r.collections for r in rows]),
+			("Remitted", [r.remitted for r in rows]),
+		],
+	)
 	return COLUMNS, rows, None, chart, None
