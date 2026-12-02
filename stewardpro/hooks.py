@@ -9,16 +9,9 @@ app_logo_url = "/assets/stewardpro/images/logo.svg"
 
 add_to_apps_screen = [
 	{
-		"name": "stewardpro_secretary",
+		"name": "stewardpro",
 		"logo": "/assets/stewardpro/images/logo.svg",
-		"title": "Church Secretary",
-		"route": "/desk/church-secretary",
-	},
-	{
-		"name": "stewardpro_treasurer",
-		"logo": "/assets/stewardpro/images/logo.svg",
-		"title": "Church Treasurer",
-		"route": "/desk/church-treasurer",
+		"title": "StewardPro",
 	},
 ]
 
