@@ -142,7 +142,7 @@ Church Board member creates Expense Request (Draft)
 
 ---
 
-## SMS Integration (ROD SMS)
+## SMS Integration
 
 When SMS is enabled in **Church Settings**, a tithe receipt is sent to each contributing member on Collection Batch submission.
 
@@ -150,7 +150,7 @@ When SMS is enabled in **Church Settings**, a tithe receipt is sent to each cont
 - Capped at 160 characters (1 credit)
 - Use the **Send Test SMS** button on Church Settings to verify credentials before going live
 
-Provider: [ROD SMS](https://www.rodsms.com) — set the API key and Sender ID in Church Settings.
+Configure the SMS API key and Sender ID in Church Settings.
 
 ---
 
