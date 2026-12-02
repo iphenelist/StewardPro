@@ -2,13 +2,22 @@
 
 Church stewardship, member management and financial tracking built on the [Frappe](https://frappeframework.com) framework (v16+).
 
+No ERPNext required — runs on Frappe alone.
+
+---
+
+## What StewardPro does
+
+StewardPro helps a local SDA church manage its two core administrative functions:
+
+1. **Membership** — keep an accurate register of church members, track status changes (baptism, transfer, removal), manage ministry departments and their budgets.
+2. **Finance** — record every Sabbath/midweek collection, remit conference portions to the union, control local spending through an elder-approved expense workflow, and produce financial reports for the treasurer and auditor.
+
 ---
 
 ## Modules
 
-StewardPro ships two focused workspaces that appear on the Frappe Apps screen:
-
-| Workspace | Role | Purpose |
+| Workspace | Primary role | Purpose |
 |---|---|---|
 | **Church Secretary** | Church Secretary | Membership records, departments, attendance, member reports |
 | **Church Treasurer** | Church Treasurer | Collections, remittances, expense requests, financial reports |
@@ -22,21 +31,17 @@ StewardPro ships two focused workspaces that appear on the Frappe Apps screen:
 | Doctype | Description |
 |---|---|
 | **Church Member** | Full membership record — name, status (Active / Inactive / Transferred Out / Deceased / Removed), baptism date, household, mobile, occupation. Auto-numbered `MBR-#####`. |
-| **Church Department** | Ministry department (e.g. Youth, ACS, Sabbath School) with an annual budget, cost centre, and a child table of members and their roles. |
-| **Church Department Member** | Child table row — links a Church Member to a department with a role (Member / Leader / Secretary / Treasurer …). |
-| **Service Type** | Configurable list of service types (Sabbath Service, Prayer Meeting, Campmeeting …). Adding or removing a record automatically rewrites the `service_type` options on Collection Batch. |
-| **Church Settings** | Single-record settings shared by both modules: church name, conference name, currency, conference offering split %, SMS credentials, and remittance cut-off day. |
+| **Church Department** | Ministry department (e.g. Youth, ACS, Sabbath School) with an annual budget and a child table of members and their roles. Each department has a manager (Church Board member) who is automatically granted a User Permission scoped to that department. |
+| **Service Type** | Configurable list of service types (Sabbath Service, Sabbath School, Prayer Meeting, Campmeeting …). |
 
-### Reports (Church Secretary module)
+### Reports (Church Secretary)
 
 | Report | What it shows |
 |---|---|
-| Membership Summary | Total active, inactive, baptised and transferred counts |
+| Membership Summary | Total active, inactive, baptised and transferred counts for a period |
 | Member Directory Roster | Full contact list, filterable by department or status |
-| Department Roster | Members per department with their assigned roles |
 | Baptisms, Transfers and Changes | Date-ranged log of status changes (baptisms, transfers in/out, removals) |
-| Inactive Members | Members who have not attended or given for a configurable period |
-| Member Giving Statement | Per-member tithe and offering history for a date range (accessible to Treasurer and to the member themselves via Church Member User role) |
+| Inactive Members | Members with no contribution records in the selected period |
 | Giving Participation | Percentage of active members who gave in each service period |
 | Collection Audit Trail | Side-by-side of counted cash vs. system totals per batch, flagging discrepancies |
 
@@ -47,29 +52,29 @@ StewardPro ships two focused workspaces that appear on the Frappe Apps screen:
 ### Collection flow
 
 ```
-Service Type selected
+Service conducted
        │
        ▼
   Collection Batch  ──(child rows)──▶  Collection Contribution
-  (one per service)                    (one row per member)
-       │                               tithe_amount + offering_amount
-       │  submit (validates two
-       │  counters + counted cash)
+  (one per service)                    (one row per contributing member)
+  COL-YYYY-#####                       tithe_amount + offering_amount
+       │
+       │  submit (validates two counters + counted cash total)
        │
        ▼
   Remittance  ──(child rows)──▶  Remittance Batch
-  (groups batches               (one row per Collection Batch)
-   into a single
-   conference payment)
+  REM-YYYY-#####                 (one row per Collection Batch)
+  Groups batches into a
+  single conference payment
        │
        │  submit
        ▼
-  Journal Entry (ERPNext)
+  Conference receives tithe + conference offering portion
 ```
 
-**Tithe / Offering split (Sabbath Service only)**
-- Member contribution → `tithe_amount` and `offering_amount` columns
-- `offering_amount` is automatically split: `conference_offering_percent` % (default 58 %) goes to the conference; the remainder stays local
+**Tithe / Offering split (Sabbath Service)**
+- Member contribution is recorded as `tithe_amount` and `offering_amount`
+- Offering is split automatically: `conference_offering_percent` % (default 58 %) goes to the conference; the remainder stays local
 - Other service types: entire contribution counts as local offering
 
 **Two-counter validation**
@@ -78,73 +83,69 @@ When *Require Two Counters* is enabled in Church Settings, a Collection Batch ca
 ### Expense Request flow
 
 ```
-Department Manager creates Expense Request (Draft)
+Church Board member creates Expense Request (Draft)
        │
-       │  Submit for Approval
+       │  Workflow: "Submit for Approval"
        ▼
-  within budget?──No──▶  Pending Board Approval
-       │                       │ board_decision()
-       │ Yes                   ▼
-       │             Pending Treasurer Approval
-       └────────────────────────┘
-                    │ treasurer_decision()
-                    ▼
-               Approved ──▶ [Create ERPNext Transactions] ──▶ Completed
-                    │
-                    └──▶ Rejected (at either stage)
+  Pending Elder Approval
+       │
+       │  Church Elder: Approve or Reject
+       ▼
+  Approved ─────────────────────────────────▶ Completed
+  (Church Treasurer marks complete            (Church Treasurer)
+   after payment is made)
+       │
+       └──▶ Rejected
 ```
 
-- Budget guardrail: each department has an `annual_budget`; requests that would exceed it require Board approval before Treasurer can approve
-- Financial summary on the form shows budget spent, pending commitments, and remaining funds in real time
+- Each department has an `annual_budget`; the form shows real-time budget spent, pending commitments, and remaining funds
+- Only the Church Elder can approve or reject; only the Church Treasurer can mark as completed
+- The request is locked for editing once it leaves Draft status
 
 ### Doctypes (Church Treasurer)
 
 | Doctype | Description |
 |---|---|
-| **Collection Batch** | Records all contributions from a single service. Submittable. Validates counter staff and cash count before submission. Auto-numbered `COL-YYYY-#####`. |
+| **Church Settings** | Single-record settings: church name, conference name, currency, conference offering split %, SMS credentials, remittance cut-off day, two-counter requirement. |
+| **Collection Batch** | Records all contributions from a single service. Submittable. Auto-numbered `COL-YYYY-#####`. |
 | **Collection Contribution** | Child table row — member, tithe amount, offering amount, computed conference/local split. |
-| **Remittance** | Groups submitted Collection Batches into a conference remittance package. Submittable. Auto-numbered `REM-YYYY-#####`. |
+| **Remittance** | Groups submitted Collection Batches into a conference remittance. Submittable. Auto-numbered `REM-YYYY-#####`. |
 | **Remittance Batch** | Child table row — links a Collection Batch into a Remittance. |
-| **Expense Request** | Department-level purchase/spend request with a two-stage approval workflow (Board → Treasurer). Auto-numbered `EXP-REQ-YYYY-#####`. |
-| **Expense Request Item** | Child table row — item, qty, rate, amount, expense account, cost centre. |
+| **Expense Request** | Department spend request with an elder-approval workflow. Auto-numbered `EXP-REQ-YYYY-#####`. |
+| **Expense Request Item** | Child table row — description, qty, rate, amount. |
 
-### Reports (Church Treasurer module)
+### Reports (Church Treasurer)
 
 | Report | What it shows |
 |---|---|
-| Income and Expense Report | Period totals of tithe, conference offering and local offering |
-| Member Contribution Report | Per-member giving totals for a date range |
-| Remittance Report | Conference remittances submitted, with breakdown by batch |
+| Income and Expense Report | Period totals of income (by service type) vs. expenses (by department) with net summary |
+| Member Contribution Report | Per-member tithe and offering totals for a date range |
+| Remittance Report | Conference remittances submitted with breakdown by batch |
 | Financial Health Summary | High-level snapshot: income, expenses, remitted vs. unremitted liabilities |
 | Collection Batch Summary | Batch-by-batch table of amounts and counter staff |
-| Unremitted Liabilities | Submitted batches not yet included in a Remittance |
 | Budget vs Actual | Department budget targets vs. completed Expense Requests for the year |
-| Cash and Bank Position | Running bank balance based on journal entries from Remittances |
-| Department Budget vs Actual | Same as above but filtered to a single department (visible to Department Manager) |
-| Department Expenses and Projects | Expense Requests per department with their approval status |
-| Project Cost and Materials Usage | ERPNext project-linked cost breakdown from Expense Requests |
+| Cash and Bank Position | Monthly running balance (collections − remittances − local expenses) |
+| Department Expenses and Projects | Expense Requests per department with approval status |
 
 ---
 
 ## Roles
 
-| Role | Typical user | Access |
+| Role | Who holds it | What they can do |
 |---|---|---|
-| Church Secretary | Church clerk/secretary | Church Secretary workspace, membership reports |
-| Church Treasurer | Financial officer | Church Treasurer workspace, all financial reports |
-| Church Board | Board members | Approve/reject Expense Requests at first stage |
-| Church Department Manager | Head of a ministry department | Create Expense Requests for their own department |
-| Church Pastor | Senior pastor | Read access to secretary and treasurer reports |
-| Church Auditor | External or internal auditor | Read-only access to all financial reports |
-| Church Member User | Ordinary member | View their own Member Giving Statement |
+| **Church Secretary** | Church clerk / secretary | Church Secretary workspace — manage members, departments, run membership reports |
+| **Church Treasurer** | Financial officer | Church Treasurer workspace — manage collections, remittances, expense requests, all financial reports |
+| **Church Board** | Board members | Create and edit Expense Requests for their department; view financial reports |
+| **Church Elder** | Presiding elder | Approve or reject Expense Requests; read-only on all reports |
+| **Church Auditor** | Internal / external auditor | Read-only access to all financial reports |
+| **System Manager** | Administrator | Full access to all doctypes and configuration |
 
 ---
 
 ## SMS Integration (ROD SMS)
 
-When SMS is enabled in **Church Settings**:
+When SMS is enabled in **Church Settings**, a tithe receipt is sent to each contributing member on Collection Batch submission.
 
-- A tithe receipt is sent to each contributing member on Collection Batch submission
 - Template variables: `{church}`, `{member}`, `{currency}`, `{tithe}`, `{offering}`, `{date}`, `{total}`
 - Capped at 160 characters (1 credit)
 - Use the **Send Test SMS** button on Church Settings to verify credentials before going live
@@ -163,19 +164,18 @@ bench --site <your-site> migrate
 ```
 
 `after_install` / `after_migrate` automatically creates:
-- All 7 roles
-- 13 default SDA ministry departments
+- 5 app roles (Church Secretary, Treasurer, Board, Elder, Auditor)
+- 14 default SDA ministry departments (ACS, Children's Ministries, Youth Ministries …)
 - 7 default service types (Sabbath Service, Sabbath School, Prayer Meeting …)
 - Church Secretary and Church Treasurer workspaces
-- Conference Remittance print format
 
 ---
 
 ## Requirements
 
 - Frappe Framework **≥ 16.0.0**
-- ERPNext **≥ 16.0.0** (for Journal Entry, Cost Centre, Account, Project, Stock Entry, Purchase Invoice)
-- Python **≥ 3.14**
+- Python **≥ 3.10**
+- No ERPNext dependency
 
 ---
 
