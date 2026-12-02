@@ -13,31 +13,31 @@
    "fieldname": "full_name",
    "fieldtype": "Data",
    "label": "Name",
-   "width": 140
+   "width": 180
   },
   {
    "fieldname": "member_status",
    "fieldtype": "Data",
    "label": "Status",
-   "width": 140
+   "width": 110
   },
   {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "label": "Mobile",
-   "width": 140
+   "width": 130
   },
   {
    "fieldname": "email",
    "fieldtype": "Data",
    "label": "Email",
-   "width": 140
+   "width": 180
   },
   {
    "fieldname": "departments",
    "fieldtype": "Data",
    "label": "Departments",
-   "width": 140
+   "width": 180
   }
  ],
  "creation": "2026-11-29 18:56:19.052608",
@@ -48,35 +48,27 @@
  "doctype_to_sync": [],
  "filters": [
   {
-   "default": "Monthly",
-   "fieldname": "period",
+   "default": "Contact List",
+   "fieldname": "view",
    "fieldtype": "Select",
-   "label": "Period",
+   "label": "View",
    "mandatory": 0,
-   "options": "Custom Range\nWeekly\nMonthly\nBi-Monthly\nQuarterly\nHalf-Yearly\nAnnually",
+   "options": "Contact List\nBy Department",
    "wildcard_filter": 0
   },
   {
-   "default": "Today",
-   "fieldname": "from_date",
-   "fieldtype": "Date",
-   "label": "From Date",
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
    "mandatory": 0,
-   "wildcard_filter": 0
-  },
-  {
-   "default": "Today",
-   "fieldname": "to_date",
-   "fieldtype": "Date",
-   "label": "To Date",
-   "mandatory": 0,
+   "options": "Church Department",
    "wildcard_filter": 0
   }
  ],
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-11-30 13:19:45.960839",
+ "modified": "2026-12-02 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Church Secretary",
  "name": "Member Directory Roster",

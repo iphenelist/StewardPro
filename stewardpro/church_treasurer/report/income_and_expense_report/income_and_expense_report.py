@@ -104,13 +104,15 @@ def _income_rows(context):
 	out = []
 	for row in rows:
 		if flt(row.tithe):
-			out.append(
-				frappe._dict(type="Income", category=_("Tithe") + f" ({row.category})", department=None, amount=flt(row.tithe))
-			)
+			out.append(frappe._dict(
+				type="Income", category=_("Tithe") + f" ({row.category})",
+				department=None, amount=flt(row.tithe),
+			))
 		if flt(row.offering):
-			out.append(
-				frappe._dict(type="Income", category=_("Offering") + f" ({row.category})", department=None, amount=flt(row.offering))
-			)
+			out.append(frappe._dict(
+				type="Income", category=_("Offering") + f" ({row.category})",
+				department=None, amount=flt(row.offering),
+			))
 	return out
 
 

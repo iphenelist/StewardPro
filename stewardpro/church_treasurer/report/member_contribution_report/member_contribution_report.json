@@ -13,7 +13,7 @@
    "fieldname": "member_name",
    "fieldtype": "Data",
    "label": "Member Name",
-   "width": 140
+   "width": 180
   },
   {
    "fieldname": "tithe",
@@ -65,12 +65,20 @@
    "label": "To Date",
    "mandatory": 0,
    "wildcard_filter": 0
+  },
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "label": "Member",
+   "mandatory": 0,
+   "options": "Church Member",
+   "wildcard_filter": 0
   }
  ],
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-11-30 13:19:45.851938",
+ "modified": "2026-12-02 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Member Contribution Report",
@@ -85,6 +93,9 @@
   },
   {
    "role": "Church Auditor"
+  },
+  {
+   "role": "Church Member User"
   }
  ],
  "snapshot_report": 0,

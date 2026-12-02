@@ -1,9 +1,8 @@
-from calendar import monthrange
 from datetime import date, timedelta
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Coalesce, Sum
+from frappe.query_builder.functions import Sum
 from frappe.query_builder.functions import CustomFunction as _CustomFn
 from frappe.utils import flt, getdate, nowdate
 

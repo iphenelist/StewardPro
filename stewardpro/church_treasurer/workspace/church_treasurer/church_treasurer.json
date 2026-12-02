@@ -19,11 +19,8 @@
   {"type": "Link", "label": "Remittance Report", "link_type": "Report", "link_to": "Remittance Report", "is_query_report": 0, "hidden": 0},
   {"type": "Link", "label": "Cash and Bank Position", "link_type": "Report", "link_to": "Cash and Bank Position", "is_query_report": 0, "hidden": 0},
   {"type": "Link", "label": "Collection Batch Summary", "link_type": "Report", "link_to": "Collection Batch Summary", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Unremitted Liabilities", "link_type": "Report", "link_to": "Unremitted Liabilities", "is_query_report": 0, "hidden": 0},
   {"type": "Link", "label": "Budget vs Actual", "link_type": "Report", "link_to": "Budget vs Actual", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Department Budget vs Actual", "link_type": "Report", "link_to": "Department Budget vs Actual", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Department Expenses and Projects", "link_type": "Report", "link_to": "Department Expenses and Projects", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Project Cost and Materials Usage", "link_type": "Report", "link_to": "Project Cost and Materials Usage", "is_query_report": 0, "hidden": 0}
+  {"type": "Link", "label": "Department Expenses and Projects", "link_type": "Report", "link_to": "Department Expenses and Projects", "is_query_report": 0, "hidden": 0}
  ],
  "module": "Church Treasurer",
  "name": "Church Treasurer",
@@ -105,28 +102,13 @@
    "type": "Report"
   },
   {
-   "label": "Unremitted Liabilities",
-   "link_to": "Unremitted Liabilities",
-   "type": "Report"
-  },
-  {
    "label": "Budget vs Actual",
    "link_to": "Budget vs Actual",
    "type": "Report"
   },
   {
-   "label": "Department Budget vs Actual",
-   "link_to": "Department Budget vs Actual",
-   "type": "Report"
-  },
-  {
    "label": "Department Expenses and Projects",
    "link_to": "Department Expenses and Projects",
-   "type": "Report"
-  },
-  {
-   "label": "Project Cost and Materials Usage",
-   "link_to": "Project Cost and Materials Usage",
    "type": "Report"
   }
  ]

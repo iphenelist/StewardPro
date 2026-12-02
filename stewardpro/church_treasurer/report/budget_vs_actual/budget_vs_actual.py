@@ -5,7 +5,7 @@ from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
 
-_ROLES = ["Church Treasurer", "Church Auditor"]
+_ROLES = ["Church Department Manager", "Church Treasurer", "Church Auditor"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -64,11 +64,32 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
+	roles = set(frappe.get_roles())
+	restricted_departments = None
+	if "Church Department Manager" in roles and not roles.intersection(
+		{"Church Treasurer", "Church Auditor", "System Manager"}
+	):
+		restricted_departments = frappe.get_all(
+			"Church Department",
+			filters={"manager_user": frappe.session.user, "is_active": 1},
+			pluck="name",
+		)
+		requested = filters.get("department")
+		if requested:
+			if requested not in restricted_departments:
+				frappe.throw(_("You may only report on your assigned department"), frappe.PermissionError)
+			restricted_departments = [requested]
+		if not restricted_departments:
+			frappe.throw(_("No active department is assigned to your user"), frappe.PermissionError)
+	elif filters.get("department"):
+		restricted_departments = [filters.department]
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
 		from_date=start,
 		to_date=end,
+		department=filters.get("department"),
+		departments=restricted_departments,
 	)
 
 
@@ -77,16 +98,21 @@ def _is_leap_year(year):
 
 
 def _run(context):
+	dept_filters = {"is_active": 1}
+	if context.departments is not None:
+		dept_filters["name"] = ["in", context.departments]
+	elif context.department:
+		dept_filters["name"] = context.department
 	departments = frappe.get_all(
 		"Church Department",
-		filters={"is_active": 1},
+		filters=dept_filters,
 		fields=["name", "department_name", "annual_budget"],
 		order_by="department_name asc",
 	)
 	if not departments:
 		return []
 	ExpReq = frappe.qb.DocType("Expense Request")
-	actuals = (
+	q = (
 		frappe.qb.from_(ExpReq)
 		.select(ExpReq.department, Sum(ExpReq.total_amount).as_("actual"))
 		.where(ExpReq.docstatus == 1)
@@ -94,9 +120,12 @@ def _run(context):
 		.where(ExpReq.request_date >= context.from_date)
 		.where(ExpReq.request_date <= context.to_date)
 		.groupby(ExpReq.department)
-		.run(as_dict=True)
 	)
-	actual_by_department = {row.department: flt(row.actual) for row in actuals}
+	if context.departments is not None:
+		q = q.where(ExpReq.department.isin(context.departments))
+	elif context.department:
+		q = q.where(ExpReq.department == context.department)
+	actual_by_department = {row.department: flt(row.actual) for row in q.run(as_dict=True)}
 	output = []
 	for department in departments:
 		annual = flt(department.annual_budget)

@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import cint, flt, now_datetime, nowdate
 
-from stewardpro.utils import get_church_settings, get_money_precision
+from stewardpro.utils import get_money_precision
 
 MANAGER_ROLE = "Church Department Manager"
 BOARD_ROLE = "Church Board"

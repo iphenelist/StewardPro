@@ -1,4 +1,3 @@
-from calendar import monthrange
 from datetime import date, timedelta
 
 import frappe
@@ -261,7 +260,9 @@ def _run(context):
 	)
 	return [
 		frappe._dict(indicator="Total Collections", value=income, details="Submitted Collection Batches"),
-		frappe._dict(indicator="Total Expenses", value=expense, details="Approved/Completed Expense Requests"),
+		frappe._dict(
+			indicator="Total Expenses", value=expense, details="Approved/Completed Expense Requests"
+		),
 		frappe._dict(
 			indicator="Surplus / (Deficit)", value=surplus, details="Collections less expenses"
 		),

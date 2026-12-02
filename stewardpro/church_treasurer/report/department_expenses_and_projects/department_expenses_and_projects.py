@@ -20,6 +20,7 @@ COLUMNS = [
 	_column("department", "Department", "Link", "Church Department"),
 	_column("project", "Project"),
 	_column("description", "Description"),
+	_column("qty", "Qty", "Float", width=100),
 	_column("source", "Source"),
 	_column("status", "Request Status"),
 	_column("amount", "Amount", "Currency", width=150),
@@ -110,11 +111,11 @@ def _chart(title, chart_type, labels, datasets):
 def execute(filters=None):
 	context = _get_context(filters)
 	rows = _run(context)
-	# chart: spend by department
 	dept_totals = {}
 	for row in rows:
 		if row.amount:
-			dept_totals[row.department or "Unassigned"] = dept_totals.get(row.department or "Unassigned", 0) + flt(row.amount)
+			key = row.department or "Unassigned"
+			dept_totals[key] = dept_totals.get(key, 0) + flt(row.amount)
 	chart = _chart(
 		"Spend by Department",
 		"bar",
@@ -128,6 +129,7 @@ def _run(context):
 	ExpenseRequest = frappe.qb.DocType("Expense Request")
 	ExpenseRequestItem = frappe.qb.DocType("Expense Request Item")
 	amount_expr = Sum(ExpenseRequestItem.amount)
+	qty_expr = Sum(ExpenseRequestItem.qty)
 	q = (
 		frappe.qb.from_(ExpenseRequest)
 		.inner_join(ExpenseRequestItem)
@@ -136,12 +138,15 @@ def _run(context):
 			ExpenseRequest.department,
 			ExpenseRequest.project,
 			ExpenseRequestItem.description.as_("description"),
+			qty_expr.as_("qty"),
 			ExpenseRequest.status,
 			amount_expr.as_("amount"),
 		)
 		.where(ExpenseRequest.docstatus == 1)
 		.where(
-			ExpenseRequest.status.isin(["Pending Board Approval", "Pending Treasurer Approval", "Approved", "Completed"])
+			ExpenseRequest.status.isin(
+				["Pending Board Approval", "Pending Treasurer Approval", "Approved", "Completed"]
+			)
 		)
 		.where(ExpenseRequest.request_date >= context.from_date)
 		.where(ExpenseRequest.request_date <= context.to_date)
@@ -167,6 +172,7 @@ def _run(context):
 			department=row.department,
 			project=row.project,
 			description=row.description,
+			qty=flt(row.qty),
 			source="Expense Request",
 			status=row.status,
 			amount=flt(row.amount),

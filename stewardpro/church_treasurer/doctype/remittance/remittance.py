@@ -3,7 +3,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import flt
 
-from stewardpro.utils import get_church_settings, get_money_precision
+from stewardpro.utils import get_money_precision
 
 
 class Remittance(Document):
