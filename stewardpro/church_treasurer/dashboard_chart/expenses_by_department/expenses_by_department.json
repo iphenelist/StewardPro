@@ -1,0 +1,17 @@
+{
+ "chart_name": "Expenses by Department",
+ "chart_type": "Group By",
+ "doctype": "Dashboard Chart",
+ "document_type": "Expense Request",
+ "filters_json": "[[\"Expense Request\",\"status\",\"in\",\"Approved,Completed\"]]",
+ "group_by_based_on": "department",
+ "group_by_type": "Sum",
+ "value_based_on": "total_amount",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Treasurer",
+ "name": "Expenses by Department",
+ "timeseries": 0,
+ "type": "Bar",
+ "use_report_chart": 0
+}

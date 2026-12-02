@@ -6,7 +6,9 @@ from frappe.query_builder import Order
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
 
-_ROLES = ["Church Department Manager", "Church Treasurer", "Church Auditor"]
+_ROLES = ["Church Board", "Church Treasurer", "Church Auditor"]
+
+ACTIVE_STATUSES = ["Pending Elder Approval", "Approved", "Completed"]
 
 
 def _column(fieldname, label, fieldtype="Data", options=None, width=140):
@@ -18,11 +20,9 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 COLUMNS = [
 	_column("department", "Department", "Link", "Church Department"),
-	_column("project", "Project"),
-	_column("description", "Description"),
+	_column("description", "Description", width=220),
 	_column("qty", "Qty", "Float", width=100),
-	_column("source", "Source"),
-	_column("status", "Request Status"),
+	_column("status", "Request Status", width=160),
 	_column("amount", "Amount", "Currency", width=150),
 ]
 
@@ -69,7 +69,7 @@ def _get_context(filters):
 	)
 	roles = set(frappe.get_roles())
 	restricted_departments = None
-	if "Church Department Manager" in roles and not roles.intersection(
+	if "Church Board" in roles and not roles.intersection(
 		{"Church Treasurer", "Church Auditor", "System Manager"}
 	):
 		restricted_departments = frappe.get_all(
@@ -93,7 +93,6 @@ def _get_context(filters):
 		to_date=end,
 		department=filters.get("department"),
 		departments=restricted_departments,
-		project=filters.get("project"),
 	)
 
 
@@ -136,23 +135,16 @@ def _run(context):
 		.on(ExpenseRequestItem.parent == ExpenseRequest.name)
 		.select(
 			ExpenseRequest.department,
-			ExpenseRequest.project,
 			ExpenseRequestItem.description.as_("description"),
 			qty_expr.as_("qty"),
 			ExpenseRequest.status,
 			amount_expr.as_("amount"),
 		)
-		.where(ExpenseRequest.docstatus == 1)
-		.where(
-			ExpenseRequest.status.isin(
-				["Pending Board Approval", "Pending Treasurer Approval", "Approved", "Completed"]
-			)
-		)
+		.where(ExpenseRequest.status.isin(ACTIVE_STATUSES))
 		.where(ExpenseRequest.request_date >= context.from_date)
 		.where(ExpenseRequest.request_date <= context.to_date)
 		.groupby(
 			ExpenseRequest.department,
-			ExpenseRequest.project,
 			ExpenseRequestItem.description,
 			ExpenseRequest.status,
 		)
@@ -165,15 +157,11 @@ def _run(context):
 		q = q.where(ExpenseRequest.department.isin(context.departments))
 	elif context.department:
 		q = q.where(ExpenseRequest.department == context.department)
-	if context.project:
-		q = q.where(ExpenseRequest.project == context.project)
 	return [
 		frappe._dict(
 			department=row.department,
-			project=row.project,
 			description=row.description,
 			qty=flt(row.qty),
-			source="Expense Request",
 			status=row.status,
 			amount=flt(row.amount),
 		)

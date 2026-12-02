@@ -2,21 +2,19 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Coalesce, Sum
-from frappe.utils import cint, flt, now_datetime, nowdate
+from frappe.utils import flt, nowdate
 
 from stewardpro.utils import get_money_precision
 
-MANAGER_ROLE = "Church Department Manager"
 BOARD_ROLE = "Church Board"
 TREASURER_ROLE = "Church Treasurer"
-OPEN_STATUSES = ("Pending Board Approval", "Pending Treasurer Approval", "Approved")
+OPEN_STATUSES = ("Pending Elder Approval", "Approved")
 
 
 class ExpenseRequest(Document):
 	def before_insert(self):
 		self.requester = frappe.session.user
 		self.status = "Draft"
-		self.ensure_request_manager()
 
 	def validate(self):
 		self.validate_edit_state()
@@ -32,12 +30,14 @@ class ExpenseRequest(Document):
 				frappe.throw(_("New Expense Requests must start in Draft"))
 			return
 
-		if self.flags.get("allow_workflow_save"):
+		# Allow saves triggered by workflow transitions or our own methods
+		if self.flags.get("allow_workflow_save") or self.flags.get("in_apply_workflow"):
 			return
+
 		if before.status != "Draft":
 			frappe.throw(_("Only Draft Expense Requests can be edited"))
 		if self.status != before.status:
-			frappe.throw(_("Use the approval actions to change the request status"))
+			frappe.throw(_("Use the workflow actions to change the request status"))
 
 	def calculate_total(self):
 		precision = get_money_precision()
@@ -69,7 +69,6 @@ class ExpenseRequest(Document):
 		department = frappe.db.get_value("Church Department", self.department, "annual_budget")
 		self.annual_budget = flt(department or 0)
 
-		# Use calendar year of the request date
 		year = str(self.request_date or nowdate())[:4]
 		start_date = f"{year}-01-01"
 		end_date = f"{year}-12-31"
@@ -101,83 +100,6 @@ class ExpenseRequest(Document):
 		amounts = frappe.get_all("Expense Request", filters=filters, pluck="total_amount")
 		return flt(sum(flt(a) for a in amounts), get_money_precision())
 
-	def get_is_over_budget(self):
-		return self.budget_spent + self.pending_commitments + self.total_amount > self.annual_budget
-
-	def ensure_request_manager(self):
-		if frappe.has_role("System Manager"):
-			return
-		if not frappe.has_role(MANAGER_ROLE):
-			frappe.throw(_("Only a Church Department Manager can submit an Expense Request"))
-		manager_user = frappe.db.get_value("Church Department", self.department, "manager_user")
-		if manager_user != frappe.session.user:
-			frappe.throw(_("You are not the manager assigned to this department"))
-
-	def ensure_workflow_role(self, role):
-		if not frappe.has_role(role) and not frappe.has_role("System Manager"):
-			frappe.throw(_("This action requires the {0} role").format(role))
-
 	def save_workflow_change(self):
 		self.flags.allow_workflow_save = True
 		self.save(ignore_permissions=True)
-
-	@frappe.whitelist()
-	def submit_for_approval(self):
-		self.check_permission("write")
-		self.reload()
-		self.ensure_request_manager()
-		if self.status != "Draft":
-			frappe.throw(_("Only Draft Expense Requests can be submitted"))
-		self.calculate_total()
-		self.refresh_financial_summary()
-		self.status = "Pending Board Approval" if self.get_is_over_budget() else "Pending Treasurer Approval"
-		self.save_workflow_change()
-
-	@frappe.whitelist()
-	def board_decision(self, approved, comments=None):
-		self.check_permission("write")
-		self.reload()
-		self.ensure_workflow_role(BOARD_ROLE)
-		if self.status != "Pending Board Approval":
-			frappe.throw(_("This request is not waiting for a Board decision"))
-		approved = cint(approved)
-		if not approved and not comments:
-			frappe.throw(_("Enter a reason when rejecting an Expense Request"))
-		self.status = "Pending Treasurer Approval" if approved else "Rejected"
-		self.board_approved_by = frappe.session.user
-		self.board_approved_on = now_datetime()
-		self.board_decision_note = comments
-		self.save_workflow_change()
-
-	@frappe.whitelist()
-	def treasurer_decision(self, approved, comments=None):
-		self.check_permission("write")
-		self.reload()
-		self.ensure_workflow_role(TREASURER_ROLE)
-		if self.status != "Pending Treasurer Approval":
-			frappe.throw(_("This request is not waiting for a Treasurer decision"))
-		approved = cint(approved)
-		if not approved and not comments:
-			frappe.throw(_("Enter a reason when rejecting an Expense Request"))
-		if approved:
-			self.calculate_total()
-			self.refresh_financial_summary()
-			if self.get_is_over_budget() and not self.board_approved_by:
-				frappe.throw(_("Board approval is required for this over-budget request"))
-		self.status = "Approved" if approved else "Rejected"
-		self.treasurer_approved_by = frappe.session.user
-		self.treasurer_approved_on = now_datetime()
-		self.treasurer_decision_note = comments
-		self.save_workflow_change()
-
-	@frappe.whitelist()
-	def mark_completed(self):
-		"""Treasurer marks a request as completed after funds have been disbursed."""
-		self.check_permission("write")
-		self.reload()
-		self.ensure_workflow_role(TREASURER_ROLE)
-		if self.status != "Approved":
-			frappe.throw(_("Only approved Expense Requests can be marked as completed"))
-		self.status = "Completed"
-		self.save_workflow_change()
-

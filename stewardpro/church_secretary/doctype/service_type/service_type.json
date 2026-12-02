@@ -32,25 +32,17 @@
  "permissions": [
   {
    "role": "System Manager",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
-   "report": 1,
-   "export": 1,
-   "share": 1,
-   "print": 1,
-   "email": 1
+   "read": 1, "write": 1, "create": 1, "delete": 1,
+   "report": 1, "export": 1, "share": 1, "print": 1, "email": 1
   },
   {
    "role": "Church Treasurer",
-   "read": 1,
-   "write": 1,
-   "create": 1,
-   "report": 1,
-   "export": 1,
-   "print": 1,
-   "email": 1
+   "read": 1, "write": 1, "create": 1,
+   "report": 1, "export": 1, "print": 1
+  },
+  {
+   "role": "Church Secretary",
+   "read": 1, "report": 1, "print": 1
   }
  ],
  "sort_field": "service_type_name",

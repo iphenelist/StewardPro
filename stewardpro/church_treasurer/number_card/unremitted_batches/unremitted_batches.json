@@ -1,0 +1,14 @@
+{
+ "color": "#cb2929",
+ "doctype": "Number Card",
+ "document_type": "Collection Batch",
+ "filters_json": "[[\"Collection Batch\",\"docstatus\",\"=\",1],[\"Collection Batch\",\"remittance\",\"is\",\"not set\"]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Unremitted Batches",
+ "module": "Church Treasurer",
+ "name": "Unremitted Batches",
+ "show_percentage_stats": 0,
+ "type": "Document Type"
+}

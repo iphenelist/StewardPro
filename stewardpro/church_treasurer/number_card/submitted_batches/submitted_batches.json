@@ -1,0 +1,15 @@
+{
+ "color": "#5e64ff",
+ "doctype": "Number Card",
+ "document_type": "Collection Batch",
+ "filters_json": "[[\"Collection Batch\",\"docstatus\",\"=\",1]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Submitted Batches",
+ "module": "Church Treasurer",
+ "name": "Submitted Batches",
+ "show_percentage_stats": 1,
+ "stats_time_interval": "Monthly",
+ "type": "Document Type"
+}

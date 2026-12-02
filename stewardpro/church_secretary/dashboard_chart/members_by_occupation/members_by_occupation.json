@@ -1,0 +1,17 @@
+{
+ "chart_name": "Members by Occupation",
+ "chart_type": "Group By",
+ "doctype": "Dashboard Chart",
+ "document_type": "Church Member",
+ "filters_json": "[[\"Church Member\",\"member_status\",\"=\",\"Active\"]]",
+ "group_by_based_on": "occupation",
+ "group_by_type": "Count",
+ "number_of_groups": 8,
+ "timeseries": 0,
+ "type": "Bar",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Secretary",
+ "name": "Members by Occupation",
+ "use_report_chart": 0
+}

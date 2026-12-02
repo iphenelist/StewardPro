@@ -1,0 +1,14 @@
+{
+ "color": "#f4a30e",
+ "doctype": "Number Card",
+ "document_type": "Expense Request",
+ "filters_json": "[[\"Expense Request\",\"status\",\"in\",\"Pending Board Approval,Pending Treasurer Approval\"]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Pending Expense Requests",
+ "module": "Church Treasurer",
+ "name": "Pending Expense Requests",
+ "show_percentage_stats": 0,
+ "type": "Document Type"
+}

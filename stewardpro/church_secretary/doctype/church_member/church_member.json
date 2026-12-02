@@ -199,7 +199,14 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Church Pastor"
+   "role": "Church Elder"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Board"
   },
   {
    "export": 1,
@@ -207,17 +214,6 @@
    "read": 1,
    "report": 1,
    "role": "Church Auditor"
-  },
-  {
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Church Department Manager"
-  },
-  {
-   "report": 1,
-   "role": "Church Member User"
   }
  ],
  "row_format": "Dynamic",

@@ -1,7 +1,19 @@
 {
  "category": "Modules",
- "charts": [],
- "content": "[]",
+ "number_cards": [
+  {"number_card_name": "Submitted Batches", "label": "Submitted Batches"},
+  {"number_card_name": "Unremitted Batches", "label": "Unremitted Batches"},
+  {"number_card_name": "Pending Expense Requests", "label": "Pending Expense Requests"},
+  {"number_card_name": "Approved Expense Requests", "label": "Approved Expense Requests"}
+ ],
+ "charts": [
+  {"chart_name": "Collection by Service Type", "label": "Collection by Service Type"},
+  {"chart_name": "Expenses by Department", "label": "Expenses by Department"},
+  {"chart_name": "Monthly Collection Trend", "label": "Monthly Collection Trend"},
+  {"chart_name": "Expense Status Breakdown", "label": "Expense Status Breakdown"}
+ ],
+ "content": "[{\"id\":\"sp-tre-n01\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Submitted Batches\",\"col\":3}},{\"id\":\"sp-tre-n02\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Unremitted Batches\",\"col\":3}},{\"id\":\"sp-tre-n03\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Pending Expense Requests\",\"col\":3}},{\"id\":\"sp-tre-n04\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approved Expense Requests\",\"col\":3}},{\"id\":\"sp-tre-c01\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Collection by Service Type\",\"col\":6}},{\"id\":\"sp-tre-c02\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Expenses by Department\",\"col\":6}},{\"id\":\"sp-tre-c03\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Monthly Collection Trend\",\"col\":6}},{\"id\":\"sp-tre-c04\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Expense Status Breakdown\",\"col\":6}},{\"id\":\"sp-tre-s01\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Collection Batch\",\"col\":3}},{\"id\":\"sp-tre-s02\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Request\",\"col\":3}},{\"id\":\"sp-tre-s03\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Remittance\",\"col\":3}},{\"id\":\"sp-tre-s04\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Church Settings\",\"col\":3}},{\"id\":\"sp-tre-s05\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Member Contribution Report\",\"col\":3}},{\"id\":\"sp-tre-s06\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Collection Batch Summary\",\"col\":3}},{\"id\":\"sp-tre-s07\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Budget vs Actual\",\"col\":3}},{\"id\":\"sp-tre-s08\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Department Expenses and Projects\",\"col\":3}}]",
+ "title": "Church Treasurer",
  "creation": "2026-12-01 00:00:00.000000",
  "doctype": "Workspace",
  "icon": "accounting",
@@ -30,13 +42,13 @@
    "role": "Church Treasurer"
   },
   {
-   "role": "Church Auditor"
-  },
-  {
    "role": "Church Board"
   },
   {
-   "role": "Church Pastor"
+   "role": "Church Auditor"
+  },
+  {
+   "role": "Church Elder"
   },
   {
    "role": "System Manager"

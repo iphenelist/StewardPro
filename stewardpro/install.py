@@ -7,10 +7,8 @@ ROLES = [
 	"Church Secretary",
 	"Church Treasurer",
 	"Church Board",
-	"Church Department Manager",
-	"Church Pastor",
+	"Church Elder",
 	"Church Auditor",
-	"Church Member User",
 ]
 
 DEFAULT_DEPARTMENTS = [
@@ -61,12 +59,21 @@ def ensure_setup_data():
 	remove_merged_reports()
 	ensure_reports()
 	ensure_workspaces()
+	ensure_expense_request_workflow()
 	migrate_legacy_contributions()
 	remove_legacy_giving_doctypes()
 
 
 def remove_merged_reports():
-	for old_name in ("Income Report", "Expense Report"):
+	for old_name in (
+		"Income Report",
+		"Expense Report",
+		"Unremitted Liabilities",
+		"Project Cost and Materials Usage",
+		"Department Budget vs Actual",
+		"Department Roster",
+		"Member Giving Statement",
+	):
 		if frappe.db.exists("Report", old_name):
 			frappe.db.delete("Has Role", {"parent": old_name, "parenttype": "Report"})
 			frappe.db.delete("Report", old_name)
@@ -76,7 +83,7 @@ _REPORTS = {
 	"Income and Expense Report": {
 		"ref_doctype": "Collection Batch",
 		"module": "Church Treasurer",
-		"roles": ["Church Treasurer", "Church Pastor", "Church Auditor"],
+		"roles": ["Church Treasurer", "Church Elder", "Church Auditor"],
 	},
 	"Member Contribution Report": {
 		"ref_doctype": "Collection Batch",
@@ -86,82 +93,57 @@ _REPORTS = {
 	"Remittance Report": {
 		"ref_doctype": "Remittance",
 		"module": "Church Treasurer",
-		"roles": ["Church Treasurer", "Church Pastor", "Church Auditor"],
+		"roles": ["Church Treasurer", "Church Elder", "Church Auditor"],
 	},
 	"Financial Health Summary": {
 		"ref_doctype": "Church Department",
 		"module": "Church Treasurer",
-		"roles": ["Church Treasurer", "Church Pastor", "Church Board"],
+		"roles": ["Church Treasurer", "Church Elder", "Church Board"],
 	},
 	"Collection Batch Summary": {
 		"ref_doctype": "Collection Batch",
 		"module": "Church Treasurer",
 		"roles": ["Church Treasurer", "Church Auditor"],
 	},
-	"Unremitted Liabilities": {
-		"ref_doctype": "Collection Batch",
-		"module": "Church Treasurer",
-		"roles": ["Church Treasurer"],
-	},
 	"Budget vs Actual": {
 		"ref_doctype": "Church Department",
 		"module": "Church Treasurer",
-		"roles": ["Church Treasurer", "Church Auditor"],
+		"roles": ["Church Board", "Church Treasurer", "Church Auditor"],
 	},
 	"Cash and Bank Position": {
 		"ref_doctype": "Remittance",
 		"module": "Church Treasurer",
 		"roles": ["Church Treasurer", "Church Auditor"],
 	},
-	"Project Cost and Materials Usage": {
-		"ref_doctype": "Expense Request",
-		"module": "Church Treasurer",
-		"roles": ["Church Treasurer", "Church Auditor"],
-	},
 	"Membership Summary": {
 		"ref_doctype": "Church Member",
 		"module": "Church Secretary",
-		"roles": ["Church Secretary"],
+		"roles": ["Church Secretary", "Church Elder", "Church Auditor"],
 	},
 	"Member Directory Roster": {
 		"ref_doctype": "Church Member",
 		"module": "Church Secretary",
-		"roles": ["Church Secretary"],
-	},
-	"Department Roster": {
-		"ref_doctype": "Church Department",
-		"module": "Church Secretary",
-		"roles": ["Church Secretary"],
+		"roles": ["Church Secretary", "Church Elder", "Church Auditor"],
 	},
 	"Baptisms Transfers and Changes": {
 		"ref_doctype": "Church Member",
 		"module": "Church Secretary",
-		"roles": ["Church Secretary"],
+		"roles": ["Church Secretary", "Church Auditor"],
 	},
 	"Inactive Members": {
 		"ref_doctype": "Church Member",
 		"module": "Church Secretary",
-		"roles": ["Church Secretary"],
-	},
-	"Department Budget vs Actual": {
-		"ref_doctype": "Church Department",
-		"module": "Church Treasurer",
-		"roles": ["Church Department Manager", "Church Treasurer", "Church Auditor"],
+		"roles": ["Church Secretary", "Church Auditor"],
 	},
 	"Department Expenses and Projects": {
 		"ref_doctype": "Expense Request",
 		"module": "Church Treasurer",
-		"roles": ["Church Department Manager", "Church Treasurer", "Church Auditor"],
-	},
-	"Member Giving Statement": {
-		"ref_doctype": "Church Member",
-		"module": "Church Secretary",
-		"roles": ["Church Treasurer", "Church Member User"],
+		"roles": ["Church Board", "Church Treasurer", "Church Auditor"],
 	},
 	"Giving Participation": {
 		"ref_doctype": "Remittance",
 		"module": "Church Secretary",
-		"roles": ["Church Treasurer", "Church Pastor", "Church Auditor"],
+		"roles": ["Church Treasurer", "Church Elder", "Church Auditor"],
 	},
 	"Collection Audit Trail": {
 		"ref_doctype": "Collection Batch",
@@ -241,7 +223,20 @@ def ensure_remittance_print_format():
 		frappe.get_doc(values).insert(ignore_permissions=True)
 
 
+_REMOVED_ROLES = [
+	"Church Department Manager",
+	"Church Pastor",
+	"Church Member User",
+]
+
+
 def ensure_roles():
+	# Remove roles that no longer belong to this app
+	for role in _REMOVED_ROLES:
+		if frappe.db.exists("Role", role):
+			frappe.db.delete("Has Role", {"role": role})
+			frappe.db.delete("Role", role)
+
 	for role in ROLES:
 		if not frappe.db.exists("Role", role):
 			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(
@@ -373,13 +368,6 @@ _SECRETARY_LINKS = [
 	},
 	{
 		"type": "Link",
-		"label": "Department Roster",
-		"link_type": "Report",
-		"link_to": "Department Roster",
-		"is_query_report": 0,
-	},
-	{
-		"type": "Link",
 		"label": "Baptisms, Transfers and Changes",
 		"link_type": "Report",
 		"link_to": "Baptisms Transfers and Changes",
@@ -390,13 +378,6 @@ _SECRETARY_LINKS = [
 		"label": "Inactive Members",
 		"link_type": "Report",
 		"link_to": "Inactive Members",
-		"is_query_report": 0,
-	},
-	{
-		"type": "Link",
-		"label": "Member Giving Statement",
-		"link_type": "Report",
-		"link_to": "Member Giving Statement",
 		"is_query_report": 0,
 	},
 	{
@@ -464,13 +445,6 @@ _TREASURER_LINKS = [
 	},
 	{
 		"type": "Link",
-		"label": "Unremitted Liabilities",
-		"link_type": "Report",
-		"link_to": "Unremitted Liabilities",
-		"is_query_report": 0,
-	},
-	{
-		"type": "Link",
 		"label": "Budget vs Actual",
 		"link_type": "Report",
 		"link_to": "Budget vs Actual",
@@ -478,71 +452,181 @@ _TREASURER_LINKS = [
 	},
 	{
 		"type": "Link",
-		"label": "Department Budget vs Actual",
-		"link_type": "Report",
-		"link_to": "Department Budget vs Actual",
-		"is_query_report": 0,
-	},
-	{
-		"type": "Link",
 		"label": "Department Expenses and Projects",
 		"link_type": "Report",
 		"link_to": "Department Expenses and Projects",
 		"is_query_report": 0,
 	},
-	{
-		"type": "Link",
-		"label": "Project Cost and Materials Usage",
-		"link_type": "Report",
-		"link_to": "Project Cost and Materials Usage",
-		"is_query_report": 0,
-	},
 ]
 
 _SECRETARY_SHORTCUTS = [
-	{"type": "DocType", "link_to": "Church Member", "label": "Church Member"},
-	{"type": "DocType", "link_to": "Church Department", "label": "Church Department"},
-	{"type": "DocType", "link_to": "Service Type", "label": "Service Type"},
-	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings"},
+	{"type": "DocType", "link_to": "Church Member", "label": "Church Member", "color": "Blue"},
+	{"type": "DocType", "link_to": "Church Department", "label": "Church Department", "color": "Green"},
+	{"type": "DocType", "link_to": "Service Type", "label": "Service Type", "color": "Orange"},
+	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings", "color": "Grey"},
 	{"type": "Report", "link_to": "Membership Summary", "label": "Membership Summary"},
 	{"type": "Report", "link_to": "Member Directory Roster", "label": "Member Directory Roster"},
-	{"type": "Report", "link_to": "Department Roster", "label": "Department Roster"},
 	{
 		"type": "Report",
 		"link_to": "Baptisms Transfers and Changes",
 		"label": "Baptisms, Transfers and Changes",
 	},
 	{"type": "Report", "link_to": "Inactive Members", "label": "Inactive Members"},
-	{"type": "Report", "link_to": "Member Giving Statement", "label": "Member Giving Statement"},
 	{"type": "Report", "link_to": "Giving Participation", "label": "Giving Participation"},
 	{"type": "Report", "link_to": "Collection Audit Trail", "label": "Collection Audit Trail"},
 ]
 
 _TREASURER_SHORTCUTS = [
-	{"type": "DocType", "link_to": "Collection Batch", "label": "Collection Batch"},
-	{"type": "DocType", "link_to": "Remittance", "label": "Remittance"},
-	{"type": "DocType", "link_to": "Expense Request", "label": "Expense Request"},
-	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings"},
+	{"type": "DocType", "link_to": "Collection Batch", "label": "Collection Batch", "color": "Blue"},
+	{"type": "DocType", "link_to": "Remittance", "label": "Remittance", "color": "Green"},
+	{"type": "DocType", "link_to": "Expense Request", "label": "Expense Request", "color": "Orange"},
+	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings", "color": "Grey"},
 	{"type": "Report", "link_to": "Income and Expense Report", "label": "Income and Expense Report"},
 	{"type": "Report", "link_to": "Financial Health Summary", "label": "Financial Health Summary"},
 	{"type": "Report", "link_to": "Member Contribution Report", "label": "Member Contribution Report"},
 	{"type": "Report", "link_to": "Remittance Report", "label": "Remittance Report"},
 	{"type": "Report", "link_to": "Cash and Bank Position", "label": "Cash and Bank Position"},
 	{"type": "Report", "link_to": "Collection Batch Summary", "label": "Collection Batch Summary"},
-	{"type": "Report", "link_to": "Unremitted Liabilities", "label": "Unremitted Liabilities"},
 	{"type": "Report", "link_to": "Budget vs Actual", "label": "Budget vs Actual"},
-	{"type": "Report", "link_to": "Department Budget vs Actual", "label": "Department Budget vs Actual"},
 	{
 		"type": "Report",
 		"link_to": "Department Expenses and Projects",
 		"label": "Department Expenses and Projects",
 	},
-	{
-		"type": "Report",
-		"link_to": "Project Cost and Materials Usage",
-		"label": "Project Cost and Materials Usage",
-	},
 ]
+
+# ── Secretary workspace dashboard content ────────────────────────────────────
+_SECRETARY_CHARTS = [
+	{"chart_name": "Member Status Distribution", "label": "Member Status Distribution"},
+	{"chart_name": "Members by Gender", "label": "Members by Gender"},
+	{"chart_name": "New Members Trend", "label": "New Members Trend"},
+	{"chart_name": "Members by Occupation", "label": "Members by Occupation"},
+]
+
+_SECRETARY_CONTENT = [
+	{"id": "sp-sec-n01", "type": "number_card", "data": {"number_card_name": "Total Members", "col": 3}},
+	{"id": "sp-sec-n02", "type": "number_card", "data": {"number_card_name": "Active Members", "col": 3}},
+	{"id": "sp-sec-n03", "type": "number_card", "data": {"number_card_name": "Non-Active Members", "col": 3}},
+	{"id": "sp-sec-n04", "type": "number_card", "data": {"number_card_name": "Active Departments", "col": 3}},
+	{"id": "sp-sec-c01", "type": "chart", "data": {"chart_name": "Member Status Distribution", "col": 6}},
+	{"id": "sp-sec-c02", "type": "chart", "data": {"chart_name": "Members by Gender", "col": 6}},
+	{"id": "sp-sec-c03", "type": "chart", "data": {"chart_name": "New Members Trend", "col": 6}},
+	{"id": "sp-sec-c04", "type": "chart", "data": {"chart_name": "Members by Occupation", "col": 6}},
+	{"id": "sp-sec-s01", "type": "shortcut", "data": {"shortcut_name": "Church Member", "col": 3}},
+	{"id": "sp-sec-s02", "type": "shortcut", "data": {"shortcut_name": "Church Department", "col": 3}},
+	{"id": "sp-sec-s03", "type": "shortcut", "data": {"shortcut_name": "Service Type", "col": 3}},
+	{"id": "sp-sec-s04", "type": "shortcut", "data": {"shortcut_name": "Church Settings", "col": 3}},
+	{"id": "sp-sec-s05", "type": "shortcut", "data": {"shortcut_name": "Membership Summary", "col": 3}},
+	{"id": "sp-sec-s06", "type": "shortcut", "data": {"shortcut_name": "Member Directory Roster", "col": 3}},
+	{"id": "sp-sec-s07", "type": "shortcut", "data": {"shortcut_name": "Giving Participation", "col": 3}},
+	{"id": "sp-sec-s08", "type": "shortcut", "data": {"shortcut_name": "Collection Audit Trail", "col": 3}},
+]
+
+# ── Treasurer workspace dashboard content ────────────────────────────────────
+_TREASURER_CHARTS = [
+	{"chart_name": "Collection by Service Type", "label": "Collection by Service Type"},
+	{"chart_name": "Expenses by Department", "label": "Expenses by Department"},
+	{"chart_name": "Monthly Collection Trend", "label": "Monthly Collection Trend"},
+	{"chart_name": "Expense Status Breakdown", "label": "Expense Status Breakdown"},
+]
+
+_TREASURER_CONTENT = [
+	{"id": "sp-tre-n01", "type": "number_card", "data": {"number_card_name": "Submitted Batches", "col": 3}},
+	{"id": "sp-tre-n02", "type": "number_card", "data": {"number_card_name": "Unremitted Batches", "col": 3}},
+	{"id": "sp-tre-n03", "type": "number_card", "data": {"number_card_name": "Pending Expense Requests", "col": 3}},
+	{"id": "sp-tre-n04", "type": "number_card", "data": {"number_card_name": "Approved Expense Requests", "col": 3}},
+	{"id": "sp-tre-c01", "type": "chart", "data": {"chart_name": "Collection by Service Type", "col": 6}},
+	{"id": "sp-tre-c02", "type": "chart", "data": {"chart_name": "Expenses by Department", "col": 6}},
+	{"id": "sp-tre-c03", "type": "chart", "data": {"chart_name": "Monthly Collection Trend", "col": 6}},
+	{"id": "sp-tre-c04", "type": "chart", "data": {"chart_name": "Expense Status Breakdown", "col": 6}},
+	{"id": "sp-tre-s01", "type": "shortcut", "data": {"shortcut_name": "Collection Batch", "col": 3}},
+	{"id": "sp-tre-s02", "type": "shortcut", "data": {"shortcut_name": "Expense Request", "col": 3}},
+	{"id": "sp-tre-s03", "type": "shortcut", "data": {"shortcut_name": "Remittance", "col": 3}},
+	{"id": "sp-tre-s04", "type": "shortcut", "data": {"shortcut_name": "Church Settings", "col": 3}},
+	{"id": "sp-tre-s05", "type": "shortcut", "data": {"shortcut_name": "Member Contribution Report", "col": 3}},
+	{"id": "sp-tre-s06", "type": "shortcut", "data": {"shortcut_name": "Collection Batch Summary", "col": 3}},
+	{"id": "sp-tre-s07", "type": "shortcut", "data": {"shortcut_name": "Budget vs Actual", "col": 3}},
+	{"id": "sp-tre-s08", "type": "shortcut", "data": {"shortcut_name": "Department Expenses and Projects", "col": 3}},
+]
+
+
+_SECRETARY_NUMBER_CARDS = [
+	{"number_card_name": "Total Members", "label": "Total Members"},
+	{"number_card_name": "Active Members", "label": "Active Members"},
+	{"number_card_name": "Non-Active Members", "label": "Non-Active Members"},
+	{"number_card_name": "Active Departments", "label": "Active Departments"},
+]
+
+_TREASURER_NUMBER_CARDS = [
+	{"number_card_name": "Submitted Batches", "label": "Submitted Batches"},
+	{"number_card_name": "Unremitted Batches", "label": "Unremitted Batches"},
+	{"number_card_name": "Pending Expense Requests", "label": "Pending Expense Requests"},
+	{"number_card_name": "Approved Expense Requests", "label": "Approved Expense Requests"},
+]
+
+
+def ensure_expense_request_workflow():
+	if not frappe.db.table_exists("Workflow"):
+		return
+
+	# Ensure Workflow State master records exist
+	for state_name, style in [
+		("Draft", ""),
+		("Pending Elder Approval", "Warning"),
+		("Approved", "Success"),
+		("Rejected", "Danger"),
+		("Completed", "Success"),
+	]:
+		if not frappe.db.exists("Workflow State", state_name):
+			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": state_name, "style": style}).insert(
+				ignore_permissions=True
+			)
+
+	# Ensure Workflow Action Master records exist
+	for action_name in ("Submit for Approval", "Approve", "Reject", "Process", "Resubmit"):
+		if not frappe.db.exists("Workflow Action Master", action_name):
+			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action_name}).insert(
+				ignore_permissions=True
+			)
+
+	wf_name = "Expense Request Approval"
+	wf_states = [
+		{"state": "Draft",                  "doc_status": "0", "allow_edit": "Church Board",    "is_optional_state": 0},
+		{"state": "Pending Elder Approval", "doc_status": "0", "allow_edit": "Church Elder",    "is_optional_state": 0},
+		{"state": "Approved",               "doc_status": "0", "allow_edit": "Church Treasurer","is_optional_state": 0},
+		{"state": "Rejected",               "doc_status": "0", "allow_edit": "Church Board",    "is_optional_state": 0},
+		{"state": "Completed",              "doc_status": "0", "allow_edit": "System Manager",  "is_optional_state": 0},
+	]
+	wf_transitions = [
+		{"state": "Draft",                  "action": "Submit for Approval", "next_state": "Pending Elder Approval", "allowed": "Church Board",    "allow_self_approval": 1},
+		{"state": "Pending Elder Approval", "action": "Approve",            "next_state": "Approved",               "allowed": "Church Elder",    "allow_self_approval": 1},
+		{"state": "Pending Elder Approval", "action": "Reject",             "next_state": "Rejected",               "allowed": "Church Elder",    "allow_self_approval": 1},
+		{"state": "Approved",               "action": "Process",            "next_state": "Completed",              "allowed": "Church Treasurer","allow_self_approval": 1},
+		{"state": "Approved",               "action": "Reject",             "next_state": "Rejected",               "allowed": "Church Treasurer","allow_self_approval": 1},
+		{"state": "Rejected",               "action": "Resubmit",           "next_state": "Draft",                  "allowed": "Church Board",    "allow_self_approval": 1},
+	]
+
+	if frappe.db.exists("Workflow", wf_name):
+		doc = frappe.get_doc("Workflow", wf_name)
+		doc.states = []
+		doc.transitions = []
+	else:
+		doc = frappe.new_doc("Workflow")
+		doc.name = wf_name
+		doc.workflow_name = wf_name
+		doc.document_type = "Expense Request"
+		doc.workflow_state_field = "status"
+		doc.is_active = 1
+		doc.send_email_alert = 0
+		doc.module = "Church Treasurer"
+
+	for s in wf_states:
+		doc.append("states", s)
+	for t in wf_transitions:
+		doc.append("transitions", t)
+
+	doc.save(ignore_permissions=True)
+	frappe.clear_cache(doctype="Expense Request")
 
 
 def ensure_workspaces():
@@ -556,6 +640,10 @@ def ensure_workspaces():
 		icon="users",
 		shortcuts=_SECRETARY_SHORTCUTS,
 		links=_SECRETARY_LINKS,
+		content=_SECRETARY_CONTENT,
+		charts=_SECRETARY_CHARTS,
+		number_cards=_SECRETARY_NUMBER_CARDS,
+		roles=["Church Secretary", "Church Elder", "Church Auditor", "System Manager"],
 	)
 	_upsert_workspace(
 		name="Church Treasurer",
@@ -564,18 +652,27 @@ def ensure_workspaces():
 		icon="accounting",
 		shortcuts=_TREASURER_SHORTCUTS,
 		links=_TREASURER_LINKS,
+		content=_TREASURER_CONTENT,
+		charts=_TREASURER_CHARTS,
+		number_cards=_TREASURER_NUMBER_CARDS,
+		roles=["Church Treasurer", "Church Board", "Church Auditor", "Church Elder", "System Manager"],
 	)
 	frappe.clear_cache(doctype="Workspace")
 
 
-def _upsert_workspace(name, label, module, icon, shortcuts, links=None):
+def _upsert_workspace(name, label, module, icon, shortcuts, links=None, content=None, charts=None, number_cards=None, roles=None):
+	import json as _json
+
 	ws_fields = {
 		"label": label,
+		"title": label,
 		"module": module,
 		"icon": icon,
 		"public": 1,
 		"standard": 1,
 	}
+	if content is not None:
+		ws_fields["content"] = _json.dumps(content, separators=(",", ":"))
 	if not frappe.db.exists("Workspace", name):
 		doc = frappe.new_doc("Workspace")
 		doc.name = name
@@ -598,6 +695,7 @@ def _upsert_workspace(name, label, module, icon, shortcuts, links=None):
 					"type": sc["type"],
 					"link_to": sc["link_to"],
 					"label": sc.get("label", sc["link_to"]),
+					"color": sc.get("color", ""),
 				}
 			)
 			row.db_insert()
@@ -619,6 +717,38 @@ def _upsert_workspace(name, label, module, icon, shortcuts, links=None):
 					"link_to": lk.get("link_to", ""),
 					"is_query_report": lk.get("is_query_report", 0),
 					"hidden": 0,
+				}
+			)
+			row.db_insert()
+
+	# Sync number cards (KPI tiles on workspace home)
+	if number_cards and frappe.db.table_exists("Workspace Number Card"):
+		frappe.db.delete("Workspace Number Card", {"parent": name, "parenttype": "Workspace"})
+		for idx, nc in enumerate(number_cards, start=1):
+			row = frappe.new_doc("Workspace Number Card")
+			row.update(
+				{
+					"parent": name,
+					"parenttype": "Workspace",
+					"parentfield": "number_cards",
+					"idx": idx,
+					"number_card_name": nc["number_card_name"],
+					"label": nc.get("label", nc["number_card_name"]),
+				}
+			)
+			row.db_insert()
+
+	# Sync workspace roles (controls who sees this workspace in the sidebar)
+	if roles:
+		frappe.db.delete("Has Role", {"parent": name, "parenttype": "Workspace"})
+		for role in roles:
+			row = frappe.new_doc("Has Role")
+			row.update(
+				{
+					"parent": name,
+					"parenttype": "Workspace",
+					"parentfield": "roles",
+					"role": role,
 				}
 			)
 			row.db_insert()

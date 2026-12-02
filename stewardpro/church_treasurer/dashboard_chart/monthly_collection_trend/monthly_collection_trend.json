@@ -1,0 +1,18 @@
+{
+ "chart_name": "Monthly Collection Trend",
+ "chart_type": "DocType",
+ "doctype": "Dashboard Chart",
+ "document_type": "Collection Batch",
+ "filters_json": "[[\"Collection Batch\",\"docstatus\",\"=\",1]]",
+ "based_on": "collection_date",
+ "value_based_on": "total_amount",
+ "time_interval": "Monthly",
+ "timespan": "Last Year",
+ "timeseries": 1,
+ "type": "Bar",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Treasurer",
+ "name": "Monthly Collection Trend",
+ "use_report_chart": 0
+}

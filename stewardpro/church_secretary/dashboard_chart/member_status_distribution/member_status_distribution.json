@@ -1,0 +1,17 @@
+{
+ "chart_name": "Member Status Distribution",
+ "chart_type": "Group By",
+ "custom_options": "{\"truncateLegends\": 1}",
+ "doctype": "Dashboard Chart",
+ "document_type": "Church Member",
+ "filters_json": "[]",
+ "group_by_based_on": "member_status",
+ "group_by_type": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Secretary",
+ "name": "Member Status Distribution",
+ "timeseries": 0,
+ "type": "Donut",
+ "use_report_chart": 0
+}

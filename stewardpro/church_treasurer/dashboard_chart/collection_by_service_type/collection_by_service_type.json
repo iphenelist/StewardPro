@@ -1,0 +1,18 @@
+{
+ "chart_name": "Collection by Service Type",
+ "chart_type": "Group By",
+ "custom_options": "{\"truncateLegends\": 1}",
+ "doctype": "Dashboard Chart",
+ "document_type": "Collection Batch",
+ "filters_json": "[[\"Collection Batch\",\"docstatus\",\"=\",1]]",
+ "group_by_based_on": "service_type",
+ "group_by_type": "Sum",
+ "value_based_on": "total_amount",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Treasurer",
+ "name": "Collection by Service Type",
+ "timeseries": 0,
+ "type": "Donut",
+ "use_report_chart": 0
+}

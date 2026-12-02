@@ -1,0 +1,14 @@
+{
+ "color": "#f4a30e",
+ "doctype": "Number Card",
+ "document_type": "Church Department",
+ "filters_json": "[[\"Church Department\",\"is_active\",\"=\",1]]",
+ "function": "Count",
+ "is_public": 1,
+ "is_standard": 1,
+ "label": "Active Departments",
+ "module": "Church Secretary",
+ "name": "Active Departments",
+ "show_percentage_stats": 0,
+ "type": "Document Type"
+}

@@ -1,0 +1,16 @@
+{
+ "chart_name": "Expense Status Breakdown",
+ "chart_type": "Group By",
+ "doctype": "Dashboard Chart",
+ "document_type": "Expense Request",
+ "filters_json": "[]",
+ "group_by_based_on": "status",
+ "group_by_type": "Count",
+ "timeseries": 0,
+ "type": "Donut",
+ "is_public": 1,
+ "is_standard": 1,
+ "module": "Church Treasurer",
+ "name": "Expense Status Breakdown",
+ "use_report_chart": 0
+}

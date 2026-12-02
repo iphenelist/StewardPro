@@ -10,16 +10,10 @@
    "width": 140
   },
   {
-   "fieldname": "project",
-   "fieldtype": "Data",
-   "label": "Project",
-   "width": 140
-  },
-  {
    "fieldname": "description",
    "fieldtype": "Data",
    "label": "Description",
-   "width": 180
+   "width": 220
   },
   {
    "fieldname": "qty",
@@ -28,16 +22,10 @@
    "width": 100
   },
   {
-   "fieldname": "source",
-   "fieldtype": "Data",
-   "label": "Source",
-   "width": 140
-  },
-  {
    "fieldname": "status",
    "fieldtype": "Data",
    "label": "Request Status",
-   "width": 140
+   "width": 160
   },
   {
    "fieldname": "amount",
@@ -85,13 +73,6 @@
    "mandatory": 0,
    "options": "Church Department",
    "wildcard_filter": 0
-  },
-  {
-   "fieldname": "project",
-   "fieldtype": "Data",
-   "label": "Project",
-   "mandatory": 0,
-   "wildcard_filter": 0
   }
  ],
  "idx": 0,
@@ -108,7 +89,7 @@
  "report_type": "Script Report",
  "roles": [
   {
-   "role": "Church Department Manager"
+   "role": "Church Board"
   },
   {
    "role": "Church Treasurer"
