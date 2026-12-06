@@ -12,7 +12,6 @@ class CollectionBatch(Document):
 
 	def before_submit(self):
 		self.validate_counters()
-		self.validate_counted_cash()
 
 	def on_submit(self):
 		try:
@@ -83,15 +82,3 @@ class CollectionBatch(Document):
 			if self.counter_1 == self.counter_2:
 				frappe.throw(_("Counter 1 and Counter 2 must be two different people"))
 
-	def validate_counted_cash(self):
-		precision = get_money_precision()
-		if flt(self.counted_cash, precision) != flt(self.total_amount, precision):
-			frappe.throw(
-				_(
-					"Counted Cash Total ({0}) does not equal the contribution total ({1}). "
-					"Recount or correct the lines."
-				).format(
-					frappe.format_value(self.counted_cash, {"fieldtype": "Currency"}),
-					frappe.format_value(self.total_amount, {"fieldtype": "Currency"}),
-				)
-			)

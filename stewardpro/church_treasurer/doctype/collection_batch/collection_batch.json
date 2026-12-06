@@ -7,12 +7,10 @@
  "field_order": [
   "collection_date",
   "service_type",
-  "department",
-  "cb1",
-  "counted_cash",
-  "amended_from",
-  "sb_service_desc",
   "service_description",
+  "cb1",
+  "amended_from",
+  "department",
   "sb_lines",
   "contributions",
   "sb_totals",
@@ -26,8 +24,7 @@
   "cb2",
   "counter_2",
   "sb_links",
-  "journal_entry",
-  "cb4",
+  "column_break_ybyl",
   "remittance"
  ],
  "fields": [
@@ -60,12 +57,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Physical total counted. Must equal the total below before submit.",
-   "fieldname": "counted_cash",
-   "fieldtype": "Currency",
-   "label": "Counted Cash Total"
-  },
-  {
    "fieldname": "amended_from",
    "fieldtype": "Link",
    "label": "Amended From",
@@ -74,10 +65,6 @@
    "print_hide": 1,
    "read_only": 1,
    "search_index": 1
-  },
-  {
-   "fieldname": "sb_service_desc",
-   "fieldtype": "Section Break"
   },
   {
    "depends_on": "eval:doc.service_type == 'Other'",
@@ -159,28 +146,20 @@
    "label": "Posting"
   },
   {
-   "fieldname": "journal_entry",
-   "fieldtype": "Data",
-   "label": "Journal Entry",
-   "no_copy": 1,
-   "read_only": 1
-  },
-  {
-   "fieldname": "cb4",
-   "fieldtype": "Column Break"
-  },
-  {
    "fieldname": "remittance",
    "fieldtype": "Data",
    "label": "Remittance",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "column_break_ybyl",
+   "fieldtype": "Column Break"
   }
  ],
  "is_submittable": 1,
- "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-06 00:00:00.000000",
+ "modified": "2026-12-06 08:47:03.262705",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Collection Batch",
@@ -188,25 +167,54 @@
  "owner": "Administrator",
  "permissions": [
   {
-   "amend": 1, "cancel": 1, "create": 1, "delete": 1,
-   "email": 1, "export": 1, "print": 1, "read": 1,
-   "report": 1, "role": "System Manager", "share": 1, "submit": 1, "write": 1
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
   },
   {
-   "amend": 1, "cancel": 1, "create": 1, "delete": 1,
-   "email": 1, "export": 1, "print": 1, "read": 1,
-   "report": 1, "role": "Church Treasurer", "share": 1, "submit": 1, "write": 1
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Treasurer",
+   "share": 1,
+   "submit": 1,
+   "write": 1
   },
   {
-   "export": 1, "print": 1, "read": 1, "report": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
    "role": "Church Elder"
   },
   {
-   "export": 1, "print": 1, "read": 1, "report": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
    "role": "Church Board"
   },
   {
-   "export": 1, "print": 1, "read": 1, "report": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
    "role": "Church Auditor"
   }
  ],
