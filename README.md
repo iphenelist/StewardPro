@@ -32,7 +32,6 @@ StewardPro helps a local SDA church manage its two core administrative functions
 |---|---|
 | **Church Member** | Full membership record — name, status (Active / Inactive / Transferred Out / Deceased / Removed), baptism date, household, mobile, occupation. Auto-numbered `MBR-#####`. |
 | **Church Department** | Ministry department (e.g. Youth, ACS, Sabbath School) with an annual budget and a child table of members and their roles. Each department has a manager (Church Board member) who is automatically granted a User Permission scoped to that department. |
-| **Service Type** | Configurable list of service types (Sabbath Service, Sabbath School, Prayer Meeting, Campmeeting …). |
 
 ### Reports (Church Secretary)
 
@@ -166,7 +165,6 @@ bench --site <your-site> migrate
 `after_install` / `after_migrate` automatically creates:
 - 5 app roles (Church Secretary, Treasurer, Board, Elder, Auditor)
 - 14 default SDA ministry departments (ACS, Children's Ministries, Youth Ministries …)
-- 7 default service types (Sabbath Service, Sabbath School, Prayer Meeting …)
 - Church Secretary and Church Treasurer workspaces
 
 ---

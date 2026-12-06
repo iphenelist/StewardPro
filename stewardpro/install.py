@@ -27,16 +27,6 @@ DEFAULT_DEPARTMENTS = [
 	"Youth Ministries",
 ]
 
-DEFAULT_SERVICE_TYPES = [
-	"Sabbath Service",
-	"Sabbath School",
-	"Prayer Meeting",
-	"Special Program",
-	"Other",
-	"Campmeeting",
-	"Church Building",
-]
-
 LEGACY_GIVING_DOCTYPES = ("Giving Type", "Offering Distribution Rule")
 
 
@@ -53,8 +43,6 @@ def ensure_setup_data():
 	ensure_roles()
 	ensure_remittance_print_format()
 	create_default_departments()
-	create_default_service_types()
-	sync_service_type_select_options()
 	remove_legacy_workspace_shortcuts()
 	remove_merged_reports()
 	ensure_reports()
@@ -257,29 +245,6 @@ def create_default_departments():
 		).insert(ignore_permissions=True)
 
 
-def create_default_service_types():
-	for name in DEFAULT_SERVICE_TYPES:
-		if frappe.db.exists("Service Type", name):
-			continue
-		frappe.get_doc(
-			{
-				"doctype": "Service Type",
-				"service_type_name": name,
-				"is_active": 1,
-			}
-		).insert(ignore_permissions=True)
-
-
-def sync_service_type_select_options():
-	"""Sync the service_type Select options in Collection Batch with active Service Type records."""
-	from stewardpro.church_secretary.doctype.service_type.service_type import (
-		sync_collection_batch_service_type_options,
-	)
-
-	if frappe.db.table_exists("Service Type") and frappe.db.table_exists("DocField"):
-		sync_collection_batch_service_type_options()
-
-
 def remove_legacy_workspace_shortcuts():
 	if not frappe.db.table_exists("Workspace"):
 		return
@@ -350,7 +315,6 @@ def remove_legacy_giving_doctypes():
 _SECRETARY_LINKS = [
 	{"type": "Link", "label": "Church Member", "link_type": "DocType", "link_to": "Church Member"},
 	{"type": "Link", "label": "Church Department", "link_type": "DocType", "link_to": "Church Department"},
-	{"type": "Link", "label": "Service Type", "link_type": "DocType", "link_to": "Service Type"},
 	{"type": "Link", "label": "Church Settings", "link_type": "DocType", "link_to": "Church Settings"},
 	{
 		"type": "Link",
@@ -462,7 +426,6 @@ _TREASURER_LINKS = [
 _SECRETARY_SHORTCUTS = [
 	{"type": "DocType", "link_to": "Church Member", "label": "Church Member", "color": "Blue"},
 	{"type": "DocType", "link_to": "Church Department", "label": "Church Department", "color": "Green"},
-	{"type": "DocType", "link_to": "Service Type", "label": "Service Type", "color": "Orange"},
 	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings", "color": "Grey"},
 	{"type": "Report", "link_to": "Membership Summary", "label": "Membership Summary"},
 	{"type": "Report", "link_to": "Member Directory Roster", "label": "Member Directory Roster"},
@@ -514,7 +477,6 @@ _SECRETARY_CONTENT = [
 	{"id": "sp-sec-c04", "type": "chart", "data": {"chart_name": "Members by Occupation", "col": 6}},
 	{"id": "sp-sec-s01", "type": "shortcut", "data": {"shortcut_name": "Church Member", "col": 3}},
 	{"id": "sp-sec-s02", "type": "shortcut", "data": {"shortcut_name": "Church Department", "col": 3}},
-	{"id": "sp-sec-s03", "type": "shortcut", "data": {"shortcut_name": "Service Type", "col": 3}},
 	{"id": "sp-sec-s04", "type": "shortcut", "data": {"shortcut_name": "Church Settings", "col": 3}},
 	{"id": "sp-sec-s05", "type": "shortcut", "data": {"shortcut_name": "Membership Summary", "col": 3}},
 	{"id": "sp-sec-s06", "type": "shortcut", "data": {"shortcut_name": "Member Directory Roster", "col": 3}},

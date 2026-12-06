@@ -7,10 +7,12 @@
  "field_order": [
   "collection_date",
   "service_type",
+  "department",
   "cb1",
-  "deposit_account",
   "counted_cash",
   "amended_from",
+  "sb_service_desc",
+  "service_description",
   "sb_lines",
   "contributions",
   "sb_totals",
@@ -48,14 +50,14 @@
    "reqd": 1
   },
   {
-   "fieldname": "cb1",
-   "fieldtype": "Column Break"
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Church Department"
   },
   {
-   "fieldname": "deposit_account",
-   "fieldtype": "Data",
-   "label": "Deposit Account (cash or bank)",
-   "options": ""
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
   },
   {
    "description": "Physical total counted. Must equal the total below before submit.",
@@ -74,25 +76,15 @@
    "search_index": 1
   },
   {
-   "fieldname": "sb_counters",
-   "fieldtype": "Section Break",
-   "label": "Counters"
+   "fieldname": "sb_service_desc",
+   "fieldtype": "Section Break"
   },
   {
-   "fieldname": "counter_1",
-   "fieldtype": "Link",
-   "label": "Counter 1",
-   "options": "Church Member"
-  },
-  {
-   "fieldname": "cb2",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "counter_2",
-   "fieldtype": "Link",
-   "label": "Counter 2",
-   "options": "Church Member"
+   "depends_on": "eval:doc.service_type == 'Other'",
+   "fieldname": "service_description",
+   "fieldtype": "Small Text",
+   "label": "Service Description",
+   "mandatory_depends_on": "eval:doc.service_type == 'Other'"
   },
   {
    "fieldname": "sb_lines",
@@ -141,6 +133,27 @@
    "read_only": 1
   },
   {
+   "fieldname": "sb_counters",
+   "fieldtype": "Section Break",
+   "label": "Counters"
+  },
+  {
+   "fieldname": "counter_1",
+   "fieldtype": "Link",
+   "label": "Counter 1",
+   "options": "Church Member"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "counter_2",
+   "fieldtype": "Link",
+   "label": "Counter 2",
+   "options": "Church Member"
+  },
+  {
    "fieldname": "sb_links",
    "fieldtype": "Section Break",
    "label": "Posting"
@@ -167,7 +180,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-29 14:34:34.234265",
+ "modified": "2026-12-06 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Collection Batch",
