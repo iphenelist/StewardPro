@@ -10,7 +10,8 @@
   "annual_budget",
   "cb1",
   "leader",
-  "manager_user"
+  "manager_user",
+  "expense_account"
  ],
  "fields": [
   {
@@ -49,7 +50,15 @@
   {
    "fieldname": "annual_budget",
    "fieldtype": "Currency",
-   "label": "Annual Budget"
+   "label": "Annual Budget",
+   "read_only": 1
+  },
+  {
+   "description": "ERPNext expense account debited when this department's expenses are completed",
+   "fieldname": "expense_account",
+   "fieldtype": "Link",
+   "label": "Expense Account",
+   "options": "Account"
   }
  ],
  "links": [],
