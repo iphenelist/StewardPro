@@ -33,6 +33,8 @@ select = [
     "UP",
     "B",
     "RUF",
+    "S",
+    "C90",
 ]
 ignore = [
     "B017", # assertRaises(Exception) - should be more specific
@@ -48,8 +50,20 @@ ignore = [
     "F405", # can't detect undefined names from * import
     "F722", # syntax error in forward type annotation
     "W191", # indentation contains tabs
+    "S101", # assert used - fine in Frappe tests
+    "S105", # hardcoded password - FPs in Frappe fixture/test strings
+    "S106", # hardcoded password in function arg - same
+    "S311", # standard pseudo-random generator - acceptable for non-crypto use
+    "S608", # SQL injection via string - Frappe uses raw SQL intentionally
 ]
 typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.bandit]
+skips = ["B101", "B311"]
+exclude_dirs = [".git", "node_modules"]
 
 [tool.ruff.format]
 quote-style = "double"

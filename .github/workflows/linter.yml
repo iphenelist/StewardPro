@@ -83,3 +83,29 @@ jobs:
         run: |
           pip install pip-audit
           pip-audit --desc on .
+
+  bandit:
+    name: Python Security (Bandit)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Detect Frappe app directory
+        id: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          hooks=$(find . -mindepth 2 -maxdepth 3 -type f -name hooks.py -not -path './.git/*' | head -1)
+          echo "app_dir=$(dirname "${hooks#./}")" >> "$GITHUB_OUTPUT"
+
+      - name: Install bandit
+        run: pip install bandit[toml]
+
+      - name: Run bandit
+        run: bandit -r "${{ steps.app.outputs.app_dir }}" -c pyproject.toml -ll
