@@ -54,6 +54,16 @@ class Remittance(Document):
 			frappe.db.set_value(
 				"Collection Batch", row.collection_batch, "remittance", self.name, update_modified=False
 			)
+		try:
+			from stewardpro.church_treasurer.erpnext_integration import make_remittance_je
+
+			je_name = make_remittance_je(self)
+			if je_name:
+				frappe.db.set_value(
+					"Remittance", self.name, "journal_entry", je_name, update_modified=False
+				)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ERPNext JE on Remittance submit")
 
 	def on_cancel(self):
 		for row in self.batches:
@@ -61,6 +71,12 @@ class Remittance(Document):
 				frappe.db.set_value(
 					"Collection Batch", row.collection_batch, "remittance", "", update_modified=False
 				)
+		try:
+			from stewardpro.church_treasurer.erpnext_integration import cancel_remittance_je
+
+			cancel_remittance_je(self)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ERPNext JE cancel on Remittance")
 
 	# ----- helpers -----
 	def refresh_rows(self):
