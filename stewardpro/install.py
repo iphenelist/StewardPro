@@ -41,6 +41,7 @@ def after_migrate():
 
 def ensure_setup_data():
 	ensure_roles()
+	ensure_branding()
 	ensure_remittance_print_format()
 	create_default_departments()
 	remove_legacy_workspace_shortcuts()
@@ -216,6 +217,22 @@ _REMOVED_ROLES = [
 	"Church Pastor",
 	"Church Member User",
 ]
+
+
+def ensure_branding():
+	if not frappe.db.table_exists("Website Settings"):
+		return
+
+	frappe.db.set_value(
+		"Website Settings",
+		"Website Settings",
+		{
+			"favicon": "/assets/stewardpro/images/favicon.svg",
+			"brand_html": '<img src="/assets/stewardpro/images/logo_lockup.svg" height="36" alt="StewardPro" style="max-width:220px">',
+		},
+		update_modified=False,
+	)
+	frappe.clear_cache(doctype="Website Settings")
 
 
 def ensure_roles():

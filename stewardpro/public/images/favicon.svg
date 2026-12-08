@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B6CA8"/>
+      <stop offset="1" stop-color="#15385C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3C447"/>
+      <stop offset="1" stop-color="#D4901A"/>
+    </linearGradient>
+  </defs>
+  <!-- Background tile -->
+  <rect width="32" height="32" rx="7" fill="url(#bg)"/>
+  <!-- Gold cross (steeple) -->
+  <rect x="15.2" y="4" width="1.6" height="6" fill="url(#gold)"/>
+  <rect x="13.0" y="6.0" width="6.0" height="1.6" fill="url(#gold)"/>
+  <!-- Steeple peak -->
+  <polygon points="13,15 16,9.5 19,15" fill="white"/>
+  <!-- Nave roof -->
+  <polygon points="8,20 16,15.5 24,20" fill="white"/>
+  <!-- Nave body -->
+  <rect x="9" y="20" width="14" height="8" fill="white"/>
+  <!-- Arched door (punched out in background blue) -->
+  <rect x="13.5" y="23" width="5" height="5" fill="#1F4E79"/>
+  <ellipse cx="16" cy="23" rx="2.5" ry="2" fill="#1F4E79"/>
+</svg>
