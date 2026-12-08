@@ -27,7 +27,8 @@
   "column_break_k70n",
   "treasurer_approved_by",
   "treasurer_approved_on",
-  "amended_from"
+  "amended_from",
+  "journal_entry"
  ],
  "fields": [
   {
@@ -178,6 +179,14 @@
   {
    "fieldname": "column_break_k70n",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
   }
  ],
  "links": [],
