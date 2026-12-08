@@ -53,10 +53,11 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Bank or cash account the remittance was paid from",
    "fieldname": "payment_account",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Paid From (bank or cash)",
-   "options": ""
+   "options": "Account"
   },
   {
    "fieldname": "reference_no",
@@ -116,10 +117,11 @@
   },
   {
    "fieldname": "journal_entry",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Journal Entry",
-   "read_only": 1,
-   "no_copy": 1
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
   },
   {
    "fieldname": "notes",
