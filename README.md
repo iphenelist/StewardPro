@@ -188,7 +188,13 @@ bench --site <your-site> migrate
 
 ## Screenshots
 
-> Screenshots coming soon. Want to contribute one? Open a PR against `develop` and add images to `docs/screenshots/`.
+| Church Secretary workspace | Church Treasurer workspace |
+|---|---|
+| ![Church Secretary](docs/screenshots/02-church-secretary-workspace.png) | ![Church Treasurer](docs/screenshots/03-church-treasurer-workspace.png) |
+
+| Collection Batch list | Financial Health Summary |
+|---|---|
+| ![Collection Batch](docs/screenshots/04-collection-batch-list.png) | ![Financial Health](docs/screenshots/05-financial-health-summary-report.png) |
 
 ---
 

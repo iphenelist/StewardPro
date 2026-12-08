@@ -66,24 +66,22 @@ StewardPro is a purpose-built Frappe app for local Seventh-day Adventist (SDA) c
 
 ## Screenshots
 
-> Add screenshots to `docs/screenshots/` and list them here before submitting.
-
-Suggested screenshots:
-1. Church Secretary workspace (dashboard with member KPIs and charts)
-2. Church Member record
-3. Collection Batch with contributions child table
-4. Expense Request in Pending Elder Approval state
-5. Financial Health Summary report
-6. Membership Summary report
+| # | File | Shows |
+|---|---|---|
+| 1 | `docs/screenshots/01-landing-page.png` | Public landing page at `/stewardpro` |
+| 2 | `docs/screenshots/02-church-secretary-workspace.png` | Church Secretary workspace with member KPIs |
+| 3 | `docs/screenshots/03-church-treasurer-workspace.png` | Church Treasurer workspace with financial KPIs |
+| 4 | `docs/screenshots/04-collection-batch-list.png` | Collection Batch list view |
+| 5 | `docs/screenshots/05-financial-health-summary-report.png` | Financial Health Summary report |
 
 ---
 
 ## Submission checklist
 
-- [ ] Public GitHub repository
-- [ ] `README.md` with features, install instructions and requirements
-- [ ] Logo image (SVG at 128×128) — `stewardpro/public/images/logo.svg`
-- [ ] At least 3 screenshots added to `docs/screenshots/`
-- [ ] Semantic version tag created (`git tag v1.0.0 && git push origin v1.0.0`)
+- [x] Public GitHub repository
+- [x] `README.md` with features, install instructions and requirements
+- [x] Logo image (SVG at 128×128) — `stewardpro/public/images/logo.svg`
+- [x] 5 screenshots in `docs/screenshots/`
+- [ ] Semantic version tag pushed (`git tag v1.0.0 && git push origin v1.0.0`)
 - [ ] Frappe Marketplace account at frappe.io
 - [ ] Submission form filled at frappe.io/marketplace
