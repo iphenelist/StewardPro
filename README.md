@@ -186,6 +186,10 @@ bench --site <your-site> migrate
 
 ---
 
+## Demo
+
+![StewardPro demo](docs/screenshots/demo.gif)
+
 ## Screenshots
 
 | Church Secretary workspace | Church Treasurer workspace |
