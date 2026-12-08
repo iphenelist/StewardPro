@@ -1,0 +1,232 @@
+{% extends "templates/web.html" %}
+
+{% block title %}StewardPro — Church Stewardship &amp; Finance on Frappe{% endblock %}
+
+{% block head_include %}
+<style>
+  :root {
+    --sp-blue:   #2B6CA8;
+    --sp-navy:   #15385C;
+    --sp-gold:   #F3C447;
+    --sp-gold2:  #D4901A;
+    --sp-light:  #EBF4FC;
+  }
+
+  .sp-hero {
+    background: linear-gradient(135deg, var(--sp-navy) 0%, var(--sp-blue) 100%);
+    color: #fff;
+    padding: 72px 24px 60px;
+    text-align: center;
+  }
+  .sp-hero img { max-height: 72px; margin-bottom: 24px; }
+  .sp-hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+  .sp-hero p  { font-size: 1.15rem; opacity: .88; max-width: 560px; margin: 0 auto 32px; }
+  .sp-hero .sp-btn {
+    display: inline-block;
+    padding: 11px 28px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    margin: 6px;
+    transition: opacity .15s;
+  }
+  .sp-btn:hover { opacity: .85; }
+  .sp-btn-primary  { background: var(--sp-gold); color: var(--sp-navy); }
+  .sp-btn-outline  { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+
+  .sp-section { padding: 56px 24px; }
+  .sp-section-alt { background: var(--sp-light); }
+  .sp-section h2 { color: var(--sp-navy); font-size: 1.55rem; font-weight: 700; margin-bottom: 8px; }
+  .sp-section .sp-lead { color: #555; margin-bottom: 36px; }
+
+  .sp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; max-width: 960px; margin: 0 auto; }
+  .sp-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 28px 24px;
+    box-shadow: 0 2px 12px rgba(21,56,92,.08);
+    border-top: 4px solid var(--sp-blue);
+  }
+  .sp-card h3 { color: var(--sp-navy); font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+  .sp-card ul  { padding-left: 18px; color: #444; line-height: 1.8; margin: 0; }
+
+  .sp-roles { max-width: 760px; margin: 0 auto; }
+  .sp-roles table { width: 100%; border-collapse: collapse; }
+  .sp-roles th { background: var(--sp-navy); color: #fff; padding: 10px 14px; text-align: left; }
+  .sp-roles td { padding: 9px 14px; border-bottom: 1px solid #e2e8f0; color: #333; }
+  .sp-roles tr:last-child td { border-bottom: none; }
+
+  .sp-install {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--sp-navy);
+    color: #e2f0ff;
+    border-radius: 10px;
+    padding: 28px 32px;
+    font-family: monospace;
+    font-size: .93rem;
+    line-height: 1.9;
+  }
+  .sp-install .comment { color: #7ba8cc; }
+
+  .sp-footer {
+    background: var(--sp-navy);
+    color: rgba(255,255,255,.65);
+    text-align: center;
+    padding: 28px 24px;
+    font-size: .88rem;
+  }
+  .sp-footer a { color: var(--sp-gold); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .sp-hero h1 { font-size: 1.5rem; }
+    .sp-install { padding: 20px; font-size: .82rem; }
+  }
+</style>
+{% endblock %}
+
+{% block page_content %}
+
+<!-- Hero -->
+<section class="sp-hero">
+  <img src="/assets/stewardpro/images/logo_lockup.svg" alt="StewardPro">
+  <h1>Your church, well-managed.</h1>
+  <p>Member register, weekly collections, conference remittances, and expense approvals — all in one place. No ERPNext needed.</p>
+  <a class="sp-btn sp-btn-primary" href="https://github.com/iphenelist/StewardPro" target="_blank" rel="noopener">View on GitHub</a>
+  <a class="sp-btn sp-btn-outline" href="#install">Get Started</a>
+</section>
+
+<!-- Who it's for -->
+<section class="sp-section" style="text-align:center">
+  <div style="max-width:720px;margin:0 auto">
+    <h2>Built for local SDA churches</h2>
+    <p class="sp-lead">StewardPro replaces spreadsheets and paper registers with a structured system the Church Secretary and Church Treasurer can use every Sabbath — without any accounting background.</p>
+  </div>
+</section>
+
+<!-- Modules -->
+<section class="sp-section sp-section-alt">
+  <div style="max-width:960px;margin:0 auto;text-align:center">
+    <h2>Two modules. Two roles. Full coverage.</h2>
+    <p class="sp-lead">Each workspace is scoped to a specific church officer — no overlap, no confusion.</p>
+  </div>
+  <div class="sp-cards">
+    <div class="sp-card">
+      <h3>⛪ Church Secretary</h3>
+      <ul>
+        <li>Full membership register with status tracking</li>
+        <li>Baptism, transfer and removal records</li>
+        <li>Ministry department management</li>
+        <li>Annual department budgets</li>
+        <li>6 membership and giving reports</li>
+        <li>4 dashboard charts &amp; KPI tiles</li>
+      </ul>
+    </div>
+    <div class="sp-card">
+      <h3>💰 Church Treasurer</h3>
+      <ul>
+        <li>Sabbath &amp; midweek collection batches</li>
+        <li>Per-member tithe and offering recording</li>
+        <li>Automatic conference / local split (58/42 default)</li>
+        <li>Two-counter cash verification</li>
+        <li>Conference remittance grouping &amp; printing</li>
+        <li>Expense request workflow with Elder approval</li>
+        <li>8 financial reports &amp; 4 dashboard charts</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Key features -->
+<section class="sp-section">
+  <div style="max-width:960px;margin:0 auto;text-align:center">
+    <h2>What makes it different</h2>
+    <p class="sp-lead">Designed specifically for church administration — not adapted from a generic ERP.</p>
+  </div>
+  <div class="sp-cards">
+    <div class="sp-card">
+      <h3>No ERPNext dependency</h3>
+      <ul>
+        <li>Runs on plain Frappe v16</li>
+        <li>Lighter, faster install</li>
+        <li>No accounting chart of accounts needed</li>
+      </ul>
+    </div>
+    <div class="sp-card">
+      <h3>Workflow-enforced approvals</h3>
+      <ul>
+        <li>Expense Requests cannot be paid without Elder sign-off</li>
+        <li>Board → Elder → Treasurer chain</li>
+        <li>Locked for editing once approved</li>
+      </ul>
+    </div>
+    <div class="sp-card">
+      <h3>SMS receipts</h3>
+      <ul>
+        <li>Tithe &amp; offering receipt sent to each member</li>
+        <li>Sent automatically on batch submission</li>
+        <li>Configurable template and credentials</li>
+      </ul>
+    </div>
+    <div class="sp-card">
+      <h3>Auto-setup on install</h3>
+      <ul>
+        <li>5 roles created automatically</li>
+        <li>14 default SDA ministry departments</li>
+        <li>Both workspaces and all 14 reports ready</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Roles -->
+<section class="sp-section sp-section-alt">
+  <div style="text-align:center;margin-bottom:28px">
+    <h2>Role-based access</h2>
+    <p class="sp-lead">Five roles — each scoped to what that officer actually needs.</p>
+  </div>
+  <div class="sp-roles">
+    <table>
+      <thead>
+        <tr><th>Role</th><th>Who holds it</th><th>What they can do</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Church Secretary</strong></td><td>Church clerk</td><td>Manage members, departments, run membership reports</td></tr>
+        <tr><td><strong>Church Treasurer</strong></td><td>Financial officer</td><td>Collections, remittances, expense processing, all financial reports</td></tr>
+        <tr><td><strong>Church Board</strong></td><td>Board members</td><td>Create Expense Requests for their department</td></tr>
+        <tr><td><strong>Church Elder</strong></td><td>Presiding elder</td><td>Approve or reject Expense Requests; read-only on all reports</td></tr>
+        <tr><td><strong>Church Auditor</strong></td><td>Internal / external auditor</td><td>Read-only access to all financial reports</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Install -->
+<section class="sp-section" id="install">
+  <div style="text-align:center;margin-bottom:28px">
+    <h2>Installation</h2>
+    <p class="sp-lead">Three commands from your Frappe bench directory.</p>
+  </div>
+  <div class="sp-install">
+    <span class="comment"># 1. Get the app</span><br>
+    bench get-app https://github.com/iphenelist/StewardPro.git<br><br>
+    <span class="comment"># 2. Install on your site</span><br>
+    bench --site &lt;your-site&gt; install-app stewardpro<br><br>
+    <span class="comment"># 3. Run migrations</span><br>
+    bench --site &lt;your-site&gt; migrate
+  </div>
+  <p style="text-align:center;margin-top:20px;color:#555">Requires Frappe Framework v16 · Python 3.10+ · No ERPNext</p>
+</section>
+
+<!-- Footer -->
+<footer class="sp-footer">
+  <p>
+    StewardPro is open-source under the <a href="https://github.com/iphenelist/StewardPro/blob/develop/license.txt">MIT License</a>.
+    &nbsp;·&nbsp;
+    <a href="https://github.com/iphenelist/StewardPro" target="_blank" rel="noopener">GitHub</a>
+    &nbsp;·&nbsp;
+    Built on <a href="https://frappeframework.com" target="_blank" rel="noopener">Frappe Framework</a>
+  </p>
+</footer>
+
+{% endblock %}

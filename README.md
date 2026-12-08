@@ -1,6 +1,15 @@
-# StewardPro
+<div align="center">
+  <img src="https://raw.githubusercontent.com/iphenelist/StewardPro/develop/stewardpro/public/images/logo_lockup.svg" height="72" alt="StewardPro">
+  <p><em>Church stewardship, member management and financial tracking — built on Frappe.</em></p>
 
-Church stewardship, member management and financial tracking built on the [Frappe](https://frappeframework.com) framework (v16+).
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](license.txt)
+  [![Frappe v16](https://img.shields.io/badge/Frappe-v16-2B6CA8)](https://frappeframework.com)
+  [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org)
+  [![CI](https://github.com/iphenelist/StewardPro/actions/workflows/linter.yml/badge.svg)](https://github.com/iphenelist/StewardPro/actions)
+  [![Tests](https://github.com/iphenelist/StewardPro/actions/workflows/tests.yml/badge.svg)](https://github.com/iphenelist/StewardPro/actions)
+</div>
+
+---
 
 No ERPNext required — runs on Frappe alone.
 
@@ -177,6 +186,24 @@ bench --site <your-site> migrate
 
 ---
 
+## Screenshots
+
+> Screenshots coming soon. Want to contribute one? Open a PR against `develop` and add images to `docs/screenshots/`.
+
+---
+
+## Contributing
+
+Pull requests are welcome. Please follow the [Conventional Commits](https://www.conventionalcommits.org) spec for commit messages (enforced by CI). Run `pre-commit install` after cloning to activate local checks.
+
+---
+
 ## License
 
 MIT — see [license.txt](license.txt)
+
+---
+
+<div align="center">
+  <sub>Built with ❤ for local SDA churches · Powered by <a href="https://frappeframework.com">Frappe Framework</a></sub>
+</div>
