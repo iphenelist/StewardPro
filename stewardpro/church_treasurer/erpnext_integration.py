@@ -2,9 +2,9 @@
 ERPNext accounting integration for StewardPro.
 
 Three entry points, each called from a doctype controller:
-  make_collection_je  – CollectionBatch.on_submit
-  make_remittance_je  – Remittance.on_submit
-  make_expense_je     – ExpenseRequest when status → Completed
+  make_collection_je  - CollectionBatch.on_submit
+  make_remittance_je  - Remittance.on_submit
+  make_expense_je     - ExpenseRequest when status becomes Completed
 
 Each function creates one Journal Entry and returns its name.
 The cancel counterparts cancel and delete the linked JE.
@@ -44,7 +44,7 @@ def _cancel_je(je_name):
 
 
 # ---------------------------------------------------------------------------
-# 1. Collection Batch → Journal Entry
+# 1. Collection Batch -> Journal Entry
 # ---------------------------------------------------------------------------
 def make_collection_je(batch):
 	"""
@@ -86,7 +86,7 @@ def make_collection_je(batch):
 
 	accounts = []
 
-	# Step 1 – recognise cash received
+	# Step 1 - recognise cash received
 	accounts.append({
 		"account": s.cash_account,
 		"debit_in_account_currency": total_amount,
@@ -111,7 +111,7 @@ def make_collection_je(batch):
 			"cost_center": cost_center,
 		})
 
-	# Step 2 – reclassify tithe + conference offering as a liability
+	# Step 2 - reclassify tithe + conference offering as a liability
 	if total_remittance:
 		if total_tithe:
 			accounts.append({
@@ -152,7 +152,7 @@ def cancel_collection_je(batch):
 
 
 # ---------------------------------------------------------------------------
-# 2. Remittance → Journal Entry
+# 2. Remittance -> Journal Entry
 # ---------------------------------------------------------------------------
 def make_remittance_je(remittance):
 	"""
@@ -214,7 +214,7 @@ def cancel_remittance_je(remittance):
 
 
 # ---------------------------------------------------------------------------
-# 3. Expense Request → Completed → Journal Entry
+# 3. Expense Request -> Completed -> Journal Entry
 # ---------------------------------------------------------------------------
 def make_expense_je(expense_request):
 	"""
