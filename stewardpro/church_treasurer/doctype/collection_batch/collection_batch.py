@@ -21,6 +21,17 @@ class CollectionBatch(Document):
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "SMS on Collection Batch submit")
 
+		try:
+			from stewardpro.church_treasurer.erpnext_integration import make_collection_je
+
+			je_name = make_collection_je(self)
+			if je_name:
+				frappe.db.set_value(
+					"Collection Batch", self.name, "journal_entry", je_name, update_modified=False
+				)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ERPNext JE on Collection Batch submit")
+
 	def on_cancel(self):
 		if self.remittance:
 			frappe.throw(
@@ -28,6 +39,12 @@ class CollectionBatch(Document):
 					self.remittance
 				)
 			)
+		try:
+			from stewardpro.church_treasurer.erpnext_integration import cancel_collection_je
+
+			cancel_collection_je(self)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ERPNext JE cancel on Collection Batch")
 
 	# ----- helpers -----
 	def calculate(self):

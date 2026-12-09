@@ -103,3 +103,17 @@ class ExpenseRequest(Document):
 	def save_workflow_change(self):
 		self.flags.allow_workflow_save = True
 		self.save(ignore_permissions=True)
+
+	def on_workflow_complete(self):
+		"""Triggered by Frappe after every workflow action save."""
+		if self.status == "Completed" and not self.journal_entry:
+			try:
+				from stewardpro.church_treasurer.erpnext_integration import make_expense_je
+
+				je_name = make_expense_je(self)
+				if je_name:
+					frappe.db.set_value(
+						"Expense Request", self.name, "journal_entry", je_name, update_modified=False
+					)
+			except Exception:
+				frappe.log_error(frappe.get_traceback(), "ERPNext JE on Expense Request Completed")
