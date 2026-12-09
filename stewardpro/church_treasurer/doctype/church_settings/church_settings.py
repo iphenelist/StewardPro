@@ -98,36 +98,36 @@ class ChurchSettings(Document):
 		) or expense_root
 
 		# Sub-groups for the church
-		church_income_group, _ = _get_or_create(
+		church_income_group, _n = _get_or_create(
 			"Church Income", direct_income, "Income", is_group=1
 		)
-		church_liability_group, _ = _get_or_create(
+		church_liability_group, _n = _get_or_create(
 			"Church Liabilities", current_liabilities, "Liability", is_group=1
 		)
-		church_expense_group, _ = _get_or_create(
+		church_expense_group, _n = _get_or_create(
 			"Church Expenses", direct_expenses, "Expense", is_group=1
 		)
 
 		# ----------------------------------------------------------------
 		# income accounts
 		# ----------------------------------------------------------------
-		tithe_acct, _ = _get_or_create(
+		tithe_acct, _n = _get_or_create(
 			"Tithe Income", church_income_group, "Income", "Income Account"
 		)
-		local_off_acct, _ = _get_or_create(
+		local_off_acct, _n = _get_or_create(
 			"Local Offering Income", church_income_group, "Income", "Income Account"
 		)
-		conf_off_acct, _ = _get_or_create(
+		conf_off_acct, _n = _get_or_create(
 			"Conference Offering Income", church_income_group, "Income", "Income Account"
 		)
 
 		# ----------------------------------------------------------------
 		# liability accounts
 		# ----------------------------------------------------------------
-		conf_payable_acct, _ = _get_or_create(
+		conf_payable_acct, _n = _get_or_create(
 			"Due to Conference", church_liability_group, "Liability", "Payable"
 		)
-		exp_payable_acct, _ = _get_or_create(
+		exp_payable_acct, _n = _get_or_create(
 			"Church Expense Payable", church_liability_group, "Liability", "Payable"
 		)
 
@@ -159,7 +159,7 @@ class ChurchSettings(Document):
 			if dept.expense_account:
 				continue  # already set, leave it alone
 			acct_name = f"{dept.department_name} Expenses"
-			acct, _ = _get_or_create(
+			acct, _n = _get_or_create(
 				acct_name, church_expense_group, "Expense", "Expense Account"
 			)
 			frappe.db.set_value(
