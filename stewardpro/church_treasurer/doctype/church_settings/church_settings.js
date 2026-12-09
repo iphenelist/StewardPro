@@ -34,9 +34,9 @@ frappe.ui.form.on("Church Settings", {
 			frm.add_custom_button(__("Auto-Create Accounts"), () => {
 				frappe.confirm(
 					__(
-						"This will create all required income, liability and department "
-						"expense accounts in ERPNext under company <b>{0}</b> "
-						"and fill the Accounting tab fields automatically.<br><br>"
+						"This will create all required income, liability and department " +
+						"expense accounts in ERPNext under company <b>{0}</b> " +
+						"and fill the Accounting tab fields automatically.<br><br>" +
 						"Existing accounts and already-mapped fields will not be changed. Continue?",
 						[frm.doc.company]
 					),
