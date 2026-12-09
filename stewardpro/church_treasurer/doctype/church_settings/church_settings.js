@@ -48,8 +48,9 @@ frappe.ui.form.on("Church Settings", {
 				),
 				() => {
 					frappe.show_alert({ message: __("Creating accounts…"), indicator: "blue" });
-					frm.call({
-						method: "auto_create_accounts",
+					frappe.call({
+						method: "stewardpro.church_treasurer.doctype.church_settings.church_settings.auto_create_accounts",
+						args: { company: frm.doc.company },
 						callback(r) {
 							if (!r.exc) {
 								frm.reload_doc();
