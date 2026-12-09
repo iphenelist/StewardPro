@@ -2,6 +2,11 @@
 // For license information, please see license.txt
 
 frappe.ui.form.on("Church Settings", {
+	company(frm) {
+		if (frm.doc.company) {
+			frm.set_value("church_name", frm.doc.company);
+		}
+	},
 	refresh(frm) {
 		if (frm.doc.sms_enabled) {
 			frm.add_custom_button(__("Send Test SMS"), () => {
