@@ -148,9 +148,8 @@ class ExpenseRequest(Document):
 		self.flags.allow_workflow_save = True
 		self.save(ignore_permissions=True)
 
-	def on_submit(self):
-		"""Called when doc_status flips to 1 (i.e. workflow reaches Approved)."""
-		if not self.journal_entry:
+	def on_workflow_complete(self):
+		if self.status == "Approved" and not self.journal_entry:
 			try:
 				from stewardpro.church_treasurer.erpnext_integration import make_expense_je
 
@@ -161,11 +160,3 @@ class ExpenseRequest(Document):
 					)
 			except Exception:
 				frappe.log_error(frappe.get_traceback(), "ERPNext JE on Expense Request Approved")
-
-	def on_cancel(self):
-		try:
-			from stewardpro.church_treasurer.erpnext_integration import cancel_expense_je
-
-			cancel_expense_je(self)
-		except Exception:
-			frappe.log_error(frappe.get_traceback(), "ERPNext JE cancel on Expense Request")

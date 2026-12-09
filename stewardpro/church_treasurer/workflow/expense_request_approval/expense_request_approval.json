@@ -30,7 +30,7 @@
   },
   {
    "state": "Approved",
-   "doc_status": "1",
+   "doc_status": "0",
    "allow_edit": "Church Treasurer",
    "is_optional_state": 0,
    "message": ""
