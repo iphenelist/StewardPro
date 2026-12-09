@@ -66,7 +66,7 @@ def _get_context(filters):
 	return frappe._dict(
 		filters=filters,
 		settings=settings,
-		company=settings.church_name,
+		company=settings.company,
 		from_date=start,
 		to_date=end,
 	)

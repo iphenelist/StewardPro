@@ -28,7 +28,7 @@ def send_contribution_sms(batch_doc):
 	):
 		return
 
-	church = getattr(settings, "church_name", None) or "Church"
+	church = getattr(settings, "company", None) or "Church"
 	currency = getattr(settings, "currency", None) or "TZS"
 	date_str = format_date(batch_doc.collection_date)
 
@@ -108,7 +108,7 @@ def send_test_sms(mobile):
 	settings = frappe.get_cached_doc("Church Settings")
 	if not getattr(settings, "sms_api_key", None):
 		frappe.throw("ROD SMS API Key is not set in Church Settings")
-	church = getattr(settings, "church_name", None) or "Church"
+	church = getattr(settings, "company", None) or "Church"
 	_post_sms(
 		settings,
 		mobile,

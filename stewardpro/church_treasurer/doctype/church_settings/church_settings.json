@@ -5,7 +5,7 @@
  "engine": "InnoDB",
  "field_order": [
   "sb_church",
-  "church_name",
+  "company",
   "cb_church",
   "conference_name",
   "currency",
@@ -25,7 +25,6 @@
   "sms_template",
   "tb_accounting",
   "sb_acct_company",
-  "company",
   "cb_acct_company",
   "default_cost_center",
   "sb_acct_income",
@@ -48,13 +47,6 @@
    "fieldname": "sb_church",
    "fieldtype": "Section Break",
    "label": "Church Information"
-  },
-  {
-   "fieldname": "church_name",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Church Name",
-   "reqd": 1
   },
   {
    "fieldname": "cb_church",
@@ -162,16 +154,18 @@
    "label": "Accounting"
   },
   {
-   "fieldname": "sb_acct_company",
-   "fieldtype": "Section Break",
-   "label": "Company"
-  },
-  {
-   "description": "ERPNext Company this church maps to",
+   "description": "ERPNext Company that represents this church",
    "fieldname": "company",
    "fieldtype": "Link",
-   "label": "Company",
-   "options": "Company"
+   "in_list_view": 1,
+   "label": "Church Name",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_acct_company",
+   "fieldtype": "Section Break",
+   "label": "Cost Center"
   },
   {
    "fieldname": "cb_acct_company",

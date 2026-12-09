@@ -85,7 +85,7 @@ def _get_context(filters):
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
 	)
-	company = settings.church_name
+	company = settings.company
 	if not company:
 		frappe.throw(_("Select a Company in Church Settings to run financial reports"))
 	selected_member = member_obj.name if member_obj else filters.get("member")
