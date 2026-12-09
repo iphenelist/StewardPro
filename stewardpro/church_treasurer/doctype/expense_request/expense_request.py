@@ -80,7 +80,7 @@ class ExpenseRequest(Document):
 			frappe.qb.from_(ER)
 			.select(Coalesce(Sum(ER.total_amount), 0))
 			.where(ER.department == self.department)
-			.where(ER.status == "Completed")
+			.where(ER.status == "Approved")
 			.where(ER.request_date >= start_date)
 			.where(ER.request_date <= end_date)
 			.run()
@@ -107,7 +107,7 @@ class ExpenseRequest(Document):
 			frappe.qb.from_(ER)
 			.select(Coalesce(Sum(ER.total_amount), 0))
 			.where(ER.department == self.department)
-			.where(ER.status == "Completed")
+			.where(ER.status == "Approved")
 			.where(ER.request_date >= start_date)
 			.where(ER.request_date <= end_date)
 			.run()
@@ -148,9 +148,9 @@ class ExpenseRequest(Document):
 		self.flags.allow_workflow_save = True
 		self.save(ignore_permissions=True)
 
-	def on_workflow_complete(self):
-		"""Triggered by Frappe after every workflow action save."""
-		if self.status == "Completed" and not self.journal_entry:
+	def on_submit(self):
+		"""Called when doc_status flips to 1 (i.e. workflow reaches Approved)."""
+		if not self.journal_entry:
 			try:
 				from stewardpro.church_treasurer.erpnext_integration import make_expense_je
 
@@ -160,4 +160,12 @@ class ExpenseRequest(Document):
 						"Expense Request", self.name, "journal_entry", je_name, update_modified=False
 					)
 			except Exception:
-				frappe.log_error(frappe.get_traceback(), "ERPNext JE on Expense Request Completed")
+				frappe.log_error(frappe.get_traceback(), "ERPNext JE on Expense Request Approved")
+
+	def on_cancel(self):
+		try:
+			from stewardpro.church_treasurer.erpnext_integration import cancel_expense_je
+
+			cancel_expense_je(self)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), "ERPNext JE cancel on Expense Request")

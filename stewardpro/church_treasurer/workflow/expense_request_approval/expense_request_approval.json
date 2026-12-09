@@ -22,13 +22,6 @@
    "message": ""
   },
   {
-   "state": "Approved",
-   "doc_status": "0",
-   "allow_edit": "Church Treasurer",
-   "is_optional_state": 0,
-   "message": ""
-  },
-  {
    "state": "Rejected",
    "doc_status": "0",
    "allow_edit": "Church Board",
@@ -36,9 +29,9 @@
    "message": ""
   },
   {
-   "state": "Completed",
-   "doc_status": "0",
-   "allow_edit": "System Manager",
+   "state": "Approved",
+   "doc_status": "1",
+   "allow_edit": "Church Treasurer",
    "is_optional_state": 0,
    "message": ""
   }
@@ -63,13 +56,6 @@
    "action": "Reject",
    "next_state": "Rejected",
    "allowed": "Church Elder",
-   "allow_self_approval": 1
-  },
-  {
-   "state": "Approved",
-   "action": "Process",
-   "next_state": "Completed",
-   "allowed": "Church Treasurer",
    "allow_self_approval": 1
   },
   {
