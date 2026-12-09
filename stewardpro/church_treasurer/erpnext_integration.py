@@ -162,8 +162,8 @@ def make_remittance_je(remittance):
 	Credit : Bank Account                        total_remittance
 	"""
 	s = _get_settings()
-	required = ("company", "conference_payable_account", "bank_account")
-	if not _acct_config_complete(s, *required):
+	credit_account = remittance.payment_account or s.bank_account
+	if not _acct_config_complete(s, "company", "conference_payable_account") or not credit_account:
 		frappe.log_error(
 			"Church Settings Accounting tab is incomplete — Remittance JE not created",
 			"ERPNext Integration",
@@ -177,15 +177,12 @@ def make_remittance_je(remittance):
 
 	cost_center = s.default_cost_center or None
 
-	# Use the payment_account chosen on the Remittance if set, otherwise fall back to bank_account
-	credit_account = remittance.payment_account or s.bank_account
-
 	je = frappe.get_doc({
 		"doctype": "Journal Entry",
 		"voucher_type": "Journal Entry",
 		"posting_date": remittance.remittance_date or nowdate(),
 		"company": s.company,
-		"cheque_no": remittance.reference_no or "",
+		"cheque_no": remittance.reference_no or remittance.name,
 		"cheque_date": remittance.remittance_date or nowdate(),
 		"accounts": [
 			{

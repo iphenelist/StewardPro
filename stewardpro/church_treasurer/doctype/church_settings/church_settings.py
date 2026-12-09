@@ -89,8 +89,8 @@ def auto_create_accounts(company):
 	local_off_acct, _n = _get_or_create("Local Offering Income", church_income_group, "Income", "Income Account")
 	conf_off_acct, _n = _get_or_create("Conference Offering Income", church_income_group, "Income", "Income Account")
 
-	conf_payable_acct, _n = _get_or_create("Due to Conference", church_liability_group, "Liability", "Payable")
-	exp_payable_acct, _n = _get_or_create("Church Expense Payable", church_liability_group, "Liability", "Payable")
+	conf_payable_acct, _n = _get_or_create("Due to Conference", church_liability_group, "Liability")
+	exp_payable_acct, _n = _get_or_create("Church Expense Payable", church_liability_group, "Liability")
 
 	updates = {
 		"tithe_income_account": tithe_acct,

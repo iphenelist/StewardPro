@@ -64,7 +64,7 @@ class ExpenseRequest(Document):
 				frappe.throw(_("Row {0}: quantity must be positive").format(row.idx))
 			if flt(row.rate) < 0:
 				frappe.throw(_("Row {0}: rate cannot be negative").format(row.idx))
-			if not row.description:
+			if not row.item_code:
 				frappe.throw(_("Row {0}: item description is required").format(row.idx))
 
 	def refresh_financial_summary(self):
