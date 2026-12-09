@@ -123,7 +123,7 @@ class ExpenseRequest(Document):
 			frappe.throw(
 				_(
 					"This request ({0}) exceeds the remaining budget for {1}. "
-					"Available: {2} (Budget: {3} − Spent: {4} − Other Pending: {5})"
+					"Available: {2} (Budget: {3} - Spent: {4} - Other Pending: {5})"
 				).format(
 					fmt_money(self.total_amount),
 					self.department,
