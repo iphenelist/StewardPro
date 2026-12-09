@@ -22,7 +22,26 @@
   "sms_sender_id",
   "cb_sms",
   "sms_send_on_submit",
-  "sms_template"
+  "sms_template",
+  "tb_accounting",
+  "sb_acct_company",
+  "company",
+  "cb_acct_company",
+  "default_cost_center",
+  "sb_acct_income",
+  "tithe_income_account",
+  "cb_acct_income",
+  "local_offering_income_account",
+  "cb_acct_income2",
+  "conference_offering_income_account",
+  "sb_acct_assets",
+  "cash_account",
+  "cb_acct_assets",
+  "bank_account",
+  "sb_acct_liabilities",
+  "conference_payable_account",
+  "cb_acct_liabilities",
+  "expense_payable_account"
  ],
  "fields": [
   {
@@ -136,6 +155,114 @@
   {
    "fieldname": "column_break_mqkr",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tb_accounting",
+   "fieldtype": "Tab Break",
+   "label": "Accounting"
+  },
+  {
+   "fieldname": "sb_acct_company",
+   "fieldtype": "Section Break",
+   "label": "Company"
+  },
+  {
+   "description": "ERPNext Company this church maps to",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "cb_acct_company",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Default cost centre for all accounting entries",
+   "fieldname": "default_cost_center",
+   "fieldtype": "Link",
+   "label": "Default Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "sb_acct_income",
+   "fieldtype": "Section Break",
+   "label": "Income Accounts"
+  },
+  {
+   "description": "Income account credited when tithe is received",
+   "fieldname": "tithe_income_account",
+   "fieldtype": "Link",
+   "label": "Tithe Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_income",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Income account credited for the local portion of offerings",
+   "fieldname": "local_offering_income_account",
+   "fieldtype": "Link",
+   "label": "Local Offering Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_income2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Income account credited for the conference portion of offerings",
+   "fieldname": "conference_offering_income_account",
+   "fieldtype": "Link",
+   "label": "Conference Offering Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "sb_acct_assets",
+   "fieldtype": "Section Break",
+   "label": "Asset Accounts"
+  },
+  {
+   "description": "Cash in Hand account debited when a collection batch is submitted",
+   "fieldname": "cash_account",
+   "fieldtype": "Link",
+   "label": "Cash Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_assets",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Bank account credited when conference remittance is paid",
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "sb_acct_liabilities",
+   "fieldtype": "Section Break",
+   "label": "Liability Accounts"
+  },
+  {
+   "description": "Liability account for amounts due to the Conference (tithe + conference offering)",
+   "fieldname": "conference_payable_account",
+   "fieldtype": "Link",
+   "label": "Due to Conference Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_liabilities",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Accounts Payable account used when an expense request is completed",
+   "fieldname": "expense_payable_account",
+   "fieldtype": "Link",
+   "label": "Expense Payable Account",
+   "options": "Account"
   }
  ],
  "issingle": 1,
