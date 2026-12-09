@@ -29,30 +29,35 @@ frappe.ui.form.on("Church Settings", {
 			}, __("SMS"));
 		}
 
-		// Accounting tab button — only show when Company is set
-		if (frm.doc.company) {
-			frm.add_custom_button(__("Auto-Create Accounts"), () => {
-				frappe.confirm(
-					__(
-						"This will create all required income, liability and department " +
-						"expense accounts in ERPNext under company <b>{0}</b> " +
-						"and fill the Accounting tab fields automatically.<br><br>" +
-						"Existing accounts and already-mapped fields will not be changed. Continue?",
-						[frm.doc.company]
-					),
-					() => {
-						frappe.show_alert({ message: __("Creating accounts…"), indicator: "blue" });
-						frm.call({
-							method: "auto_create_accounts",
-							callback(r) {
-								if (!r.exc) {
-									frm.reload_doc();
-								}
-							},
-						});
-					}
-				);
-			}, __("Accounting"));
-		}
+		// Accounting tab — always visible so treasurer can click before saving
+		frm.add_custom_button(__("Auto-Create Accounts"), () => {
+			if (!frm.doc.company) {
+				frappe.msgprint({
+					message: __("Please set the <b>Company</b> field on the Accounting tab and save first."),
+					indicator: "orange",
+				});
+				return;
+			}
+			frappe.confirm(
+				__(
+					"This will create all required income, liability and department " +
+					"expense accounts in ERPNext under company <b>{0}</b> " +
+					"and fill the Accounting tab fields automatically.<br><br>" +
+					"Existing accounts and already-mapped fields will not be changed. Continue?",
+					[frm.doc.company]
+				),
+				() => {
+					frappe.show_alert({ message: __("Creating accounts…"), indicator: "blue" });
+					frm.call({
+						method: "auto_create_accounts",
+						callback(r) {
+							if (!r.exc) {
+								frm.reload_doc();
+							}
+						},
+					});
+				}
+			);
+		}, __("Accounting"));
 	},
 });
