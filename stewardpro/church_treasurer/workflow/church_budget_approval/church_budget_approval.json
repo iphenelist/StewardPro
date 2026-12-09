@@ -1,0 +1,90 @@
+{
+ "doctype": "Workflow",
+ "name": "Church Budget Approval",
+ "document_type": "Church Budget",
+ "workflow_state_field": "status",
+ "is_active": 1,
+ "send_email_alert": 0,
+ "module": "Church Treasurer",
+ "states": [
+  {
+   "state": "Draft",
+   "doc_status": "0",
+   "allow_edit": "Church Board",
+   "is_optional_state": 0,
+   "message": ""
+  },
+  {
+   "state": "Pending Elder Review",
+   "doc_status": "0",
+   "allow_edit": "Church Elder",
+   "is_optional_state": 0,
+   "message": ""
+  },
+  {
+   "state": "Pending Board Approval",
+   "doc_status": "0",
+   "allow_edit": "Church Board",
+   "is_optional_state": 0,
+   "message": ""
+  },
+  {
+   "state": "Approved",
+   "doc_status": "0",
+   "allow_edit": "System Manager",
+   "is_optional_state": 0,
+   "message": ""
+  },
+  {
+   "state": "Rejected",
+   "doc_status": "0",
+   "allow_edit": "Church Board",
+   "is_optional_state": 0,
+   "message": ""
+  }
+ ],
+ "transitions": [
+  {
+   "state": "Draft",
+   "action": "Submit for Review",
+   "next_state": "Pending Elder Review",
+   "allowed": "Church Board",
+   "allow_self_approval": 1
+  },
+  {
+   "state": "Pending Elder Review",
+   "action": "Recommend",
+   "next_state": "Pending Board Approval",
+   "allowed": "Church Elder",
+   "allow_self_approval": 1
+  },
+  {
+   "state": "Pending Elder Review",
+   "action": "Reject",
+   "next_state": "Rejected",
+   "allowed": "Church Elder",
+   "allow_self_approval": 1
+  },
+  {
+   "state": "Pending Board Approval",
+   "action": "Approve",
+   "next_state": "Approved",
+   "allowed": "Church Board",
+   "allow_self_approval": 1
+  },
+  {
+   "state": "Pending Board Approval",
+   "action": "Reject",
+   "next_state": "Rejected",
+   "allowed": "Church Board",
+   "allow_self_approval": 1
+  },
+  {
+   "state": "Rejected",
+   "action": "Revise and Resubmit",
+   "next_state": "Draft",
+   "allowed": "Church Board",
+   "allow_self_approval": 1
+  }
+ ]
+}

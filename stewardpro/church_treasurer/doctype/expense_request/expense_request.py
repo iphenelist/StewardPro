@@ -57,6 +57,8 @@ class ExpenseRequest(Document):
 		if not department:
 			frappe.throw(_("Select an active Church Department"))
 
+		self._enforce_budget_limit()
+
 		for row in self.items:
 			if flt(row.qty) <= 0:
 				frappe.throw(_("Row {0}: quantity must be positive").format(row.idx))
@@ -89,6 +91,48 @@ class ExpenseRequest(Document):
 			self.annual_budget - self.budget_spent - self.pending_commitments,
 			get_money_precision(),
 		)
+
+	def _enforce_budget_limit(self):
+		"""Block new requests that would exceed the approved budget for the year."""
+		annual_budget = frappe.db.get_value("Church Department", self.department, "annual_budget")
+		if not annual_budget:
+			return  # no budget set — allow, treasurer is aware
+
+		year = str(self.request_date or frappe.utils.nowdate())[:4]
+		start_date = f"{year}-01-01"
+		end_date = f"{year}-12-31"
+
+		ER = frappe.qb.DocType("Expense Request")
+		spent_result = (
+			frappe.qb.from_(ER)
+			.select(Coalesce(Sum(ER.total_amount), 0))
+			.where(ER.department == self.department)
+			.where(ER.status == "Completed")
+			.where(ER.request_date >= start_date)
+			.where(ER.request_date <= end_date)
+			.run()
+		)
+		spent = flt(spent_result[0][0] if spent_result else 0, get_money_precision())
+
+		pending = self.get_pending_commitments()
+		available = flt(annual_budget - spent - pending, get_money_precision())
+
+		if flt(self.total_amount, get_money_precision()) > available:
+			from frappe.utils import fmt_money
+
+			frappe.throw(
+				_(
+					"This request ({0}) exceeds the remaining budget for {1}. "
+					"Available: {2} (Budget: {3} − Spent: {4} − Other Pending: {5})"
+				).format(
+					fmt_money(self.total_amount),
+					self.department,
+					fmt_money(available),
+					fmt_money(annual_budget),
+					fmt_money(spent),
+					fmt_money(pending),
+				)
+			)
 
 	def get_pending_commitments(self):
 		filters = {

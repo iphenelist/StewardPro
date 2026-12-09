@@ -1,0 +1,184 @@
+{
+ "actions": [],
+ "autoname": "format:BDGT-{fiscal_year}-{department}-{#####}",
+ "creation": "2026-12-08 12:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "department",
+  "fiscal_year",
+  "cb_top",
+  "submitted_by",
+  "status",
+  "sb_items",
+  "items",
+  "total_amount",
+  "sb_approvals",
+  "elder_approved_by",
+  "elder_approved_on",
+  "cb_approvals",
+  "board_approved_by",
+  "board_approved_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Department",
+   "options": "Church Department",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fiscal_year",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Fiscal Year",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_top",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "__user",
+   "fieldname": "submitted_by",
+   "fieldtype": "Link",
+   "label": "Submitted By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPending Elder Review\nPending Board Approval\nApproved\nRejected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_items",
+   "fieldtype": "Section Break",
+   "label": "Budget Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Budget Items",
+   "options": "Church Budget Item",
+   "reqd": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Budget",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_approvals",
+   "fieldtype": "Section Break",
+   "label": "Approval History"
+  },
+  {
+   "fieldname": "elder_approved_by",
+   "fieldtype": "Link",
+   "label": "Elder Decision By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "elder_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Elder Decision On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_approvals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "board_approved_by",
+   "fieldtype": "Link",
+   "label": "Board Decision By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "board_approved_on",
+   "fieldtype": "Datetime",
+   "label": "Board Decision On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-08 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Church Treasurer",
+ "name": "Church Budget",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Board",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Elder",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Treasurer",
+   "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Church Auditor"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
