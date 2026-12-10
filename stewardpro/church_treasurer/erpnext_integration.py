@@ -84,6 +84,13 @@ def make_collection_je(batch):
 
 	cost_center = s.default_cost_center or None
 
+	# use department income account when set, fall back to church-wide local offering account
+	local_income_account = s.local_offering_income_account
+	if batch.department:
+		dept_income = frappe.db.get_value("Church Department", batch.department, "income_account")
+		if dept_income:
+			local_income_account = dept_income
+
 	accounts = []
 
 	# Step 1 - recognise cash received
@@ -106,7 +113,7 @@ def make_collection_je(batch):
 		})
 	if total_local:
 		accounts.append({
-			"account": s.local_offering_income_account,
+			"account": local_income_account,
 			"credit_in_account_currency": total_local,
 			"cost_center": cost_center,
 		})

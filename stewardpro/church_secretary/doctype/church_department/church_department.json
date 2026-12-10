@@ -8,6 +8,7 @@
   "department_name",
   "is_active",
   "annual_budget",
+  "income_account",
   "expense_account",
   "cb1",
   "leader",
@@ -52,6 +53,13 @@
    "fieldtype": "Currency",
    "label": "Annual Budget",
    "read_only": 1
+  },
+  {
+   "description": "Income account credited when this department's collection batch is submitted",
+   "fieldname": "income_account",
+   "fieldtype": "Link",
+   "label": "Income Account",
+   "options": "Account"
   },
   {
    "description": "ERPNext expense account debited when this department's expenses are completed",
