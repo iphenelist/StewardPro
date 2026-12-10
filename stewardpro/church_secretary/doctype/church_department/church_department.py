@@ -6,6 +6,15 @@ from frappe.query_builder.functions import Count
 MANAGER_ROLE = "Church Board"
 
 
+def setup_all_department_income_accounts():
+	"""One-off: create income accounts for all existing departments that lack one."""
+	for dept in frappe.get_all("Church Department", fields=["name", "department_name", "income_account"]):
+		doc = frappe.get_doc("Church Department", dept.name)
+		_ensure_income_account(doc)
+	frappe.db.commit()
+	print("Done — income accounts created for all departments.")
+
+
 def _ensure_income_account(department):
 	"""Auto-create the department income group and the department's own income account if missing."""
 	settings = frappe.get_cached_doc("Church Settings")
