@@ -7,17 +7,37 @@ MANAGER_ROLE = "Church Board"
 
 
 def _ensure_income_account(department):
-	"""Auto-create an income account under the department income group if not already set."""
+	"""Auto-create the department income group and the department's own income account if missing."""
+	settings = frappe.get_cached_doc("Church Settings")
+	company = getattr(settings, "company", None)
+	if not company:
+		return
+	abbr = frappe.db.get_value("Company", company, "abbr") or ""
+
+	# Step 1 — ensure the department income group account exists
+	group = getattr(settings, "department_income_group", None)
+	if not group:
+		# derive group name and create it under the same parent as local_offering_income_account
+		group_leaf = f"Department Income - {abbr}" if abbr else "Department Income"
+		if not frappe.db.exists("Account", group_leaf):
+			local_acct = getattr(settings, "local_offering_income_account", None)
+			parent_of_local = frappe.db.get_value("Account", local_acct, "parent_account") if local_acct else None
+			if not parent_of_local:
+				return  # can't determine parent — skip
+			frappe.get_doc({
+				"doctype": "Account",
+				"account_name": "Department Income",
+				"parent_account": parent_of_local,
+				"is_group": 1,
+				"company": company,
+			}).insert(ignore_permissions=True)
+		group = group_leaf
+		frappe.db.set_value("Church Settings", "Church Settings", "department_income_group", group)
+
+	# Step 2 — ensure this department's income account exists
 	if department.income_account:
 		return
-	settings = frappe.get_cached_doc("Church Settings")
-	group = getattr(settings, "department_income_group", None)
-	company = getattr(settings, "company", None)
-	if not (group and company):
-		return
 	account_name = f"{department.department_name} Income"
-	# account may already exist from a previous save
-	abbr = frappe.db.get_value("Company", company, "abbr") or ""
 	full_name = f"{account_name} - {abbr}" if abbr else account_name
 	if not frappe.db.exists("Account", full_name):
 		frappe.get_doc({
