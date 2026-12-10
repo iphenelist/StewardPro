@@ -8,10 +8,10 @@
   "department_name",
   "is_active",
   "annual_budget",
+  "expense_account",
   "cb1",
   "leader",
-  "manager_user",
-  "expense_account"
+  "manager_user"
  ],
  "fields": [
   {
@@ -62,7 +62,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-02 15:43:03.302785",
+ "modified": "2026-12-10 14:14:31.192894",
  "modified_by": "Administrator",
  "module": "Church Secretary",
  "name": "Church Department",

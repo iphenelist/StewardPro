@@ -241,7 +241,7 @@
    "label": "Liability Accounts"
   },
   {
-   "description": "Liability account for amounts due to the Conference (tithe + conference offering)",
+   "description": "Liability account for amounts due to the Conference (tithe + conference offering). Set account type to plain Liability in Chart of Accounts — not Payable — so no supplier/party is required.",
    "fieldname": "conference_payable_account",
    "fieldtype": "Link",
    "label": "Due to Conference Account",

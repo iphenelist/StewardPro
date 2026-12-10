@@ -31,7 +31,6 @@
    "mandatory_depends_on": "eval:parent.service_type == 'Sabbath Service'"
   },
   {
-   "depends_on": "eval:parent.service_type != 'Sabbath Service'",
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
@@ -70,9 +69,8 @@
   }
  ],
  "istable": 1,
- "link_display_mode": "Search",
  "links": [],
- "modified": "2026-11-29 14:22:34.875981",
+ "modified": "2026-12-10 14:12:06.760185",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Collection Contribution",

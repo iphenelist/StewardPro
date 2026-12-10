@@ -1,3 +1,17 @@
+frappe.ui.form.on("Collection Contribution", {
+	tithe_amount(frm, cdt, cdn) {
+		recalc_amount(cdt, cdn);
+	},
+	offering_amount(frm, cdt, cdn) {
+		recalc_amount(cdt, cdn);
+	},
+});
+
+function recalc_amount(cdt, cdn) {
+	const row = locals[cdt][cdn];
+	frappe.model.set_value(cdt, cdn, "amount", (row.tithe_amount || 0) + (row.offering_amount || 0));
+}
+
 frappe.ui.form.on("Collection Batch", {
 	setup(frm) {
 		frm.set_query("department", () => ({ filters: { is_active: 1 } }));

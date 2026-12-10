@@ -7,6 +7,11 @@ from stewardpro.utils import get_church_settings, get_money_precision, split_off
 
 
 class CollectionBatch(Document):
+	def before_insert(self):
+		if self.amended_from:
+			self.journal_entry = None
+			self.remittance = None
+
 	def validate(self):
 		self.calculate()
 
