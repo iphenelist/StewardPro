@@ -80,16 +80,17 @@ def _get_context(filters):
 
 
 def _income_rows(context):
-	"""Income from Collection Contributions grouped by service type (category)."""
+	"""Income from Collection Contributions grouped by department and service type."""
 	CB = frappe.qb.DocType("Collection Batch")
 	CC = frappe.qb.DocType("Collection Contribution")
 	tithe_expr = Sum(CC.tithe_amount)
 	offering_expr = Sum(CC.offering_amount)
-	rows = (
+	q = (
 		frappe.qb.from_(CC)
 		.inner_join(CB)
 		.on(CB.name == CC.parent)
 		.select(
+			CB.department,
 			CB.service_type.as_("category"),
 			tithe_expr.as_("tithe"),
 			offering_expr.as_("offering"),
@@ -97,21 +98,25 @@ def _income_rows(context):
 		.where(CB.docstatus == 1)
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
-		.groupby(CB.service_type)
-		.orderby(CB.service_type)
-		.run(as_dict=True)
+		.groupby(CB.department, CB.service_type)
+		.orderby(CB.department, CB.service_type)
 	)
+	if context.departments is not None:
+		if not context.departments:
+			return []
+		q = q.where(CB.department.isin(context.departments))
 	out = []
-	for row in rows:
+	for row in q.run(as_dict=True):
+		dept = row.department or None
 		if flt(row.tithe):
 			out.append(frappe._dict(
 				type="Income", category=_("Tithe") + f" ({row.category})",
-				department=None, amount=flt(row.tithe),
+				department=dept, amount=flt(row.tithe),
 			))
 		if flt(row.offering):
 			out.append(frappe._dict(
 				type="Income", category=_("Offering") + f" ({row.category})",
-				department=None, amount=flt(row.offering),
+				department=dept, amount=flt(row.offering),
 			))
 	return out
 
