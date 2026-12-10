@@ -33,6 +33,8 @@
   "local_offering_income_account",
   "cb_acct_income2",
   "conference_offering_income_account",
+  "cb_acct_income3",
+  "department_income_group",
   "sb_acct_assets",
   "cash_account",
   "cb_acct_assets",
@@ -210,6 +212,17 @@
    "fieldname": "conference_offering_income_account",
    "fieldtype": "Link",
    "label": "Conference Offering Income Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_income3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Group account under which each department's income account is auto-created",
+   "fieldname": "department_income_group",
+   "fieldtype": "Link",
+   "label": "Department Income Group",
    "options": "Account"
   },
   {
