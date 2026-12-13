@@ -1,5 +1,5 @@
 from calendar import monthrange
-from datetime import date, timedelta
+from datetime import timedelta
 
 import frappe
 from frappe import _
@@ -11,19 +11,32 @@ _DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])
 
 _ROLES = ["Church Treasurer", "Church Elder", "Church Auditor"]
 
+_VIEW_DETAIL = "Detail by Remittance"
+_VIEW_SUMMARY = "Monthly Summary"
 
-def _column(fieldname, label, fieldtype="Data", options=None, width=140):
-	col = {"fieldname": fieldname, "label": label, "fieldtype": fieldtype, "width": width}
-	if options:
-		col["options"] = options
-	return col
+DETAIL_COLUMNS = [
+	{"fieldname": "remittance", "label": "Remittance", "fieldtype": "Link",
+		"options": "Remittance", "width": 180},
+	{"fieldname": "remittance_date", "label": "Remittance Date", "fieldtype": "Date", "width": 130},
+	{"fieldname": "conference_bank_account", "label": "Paid To (Conference Account)",
+		"fieldtype": "Data", "width": 200},
+	{"fieldname": "collection_batch", "label": "Collection Batch", "fieldtype": "Link",
+		"options": "Collection Batch", "width": 190},
+	{"fieldname": "collection_date", "label": "Collection Date", "fieldtype": "Date", "width": 130},
+	{"fieldname": "service_type", "label": "Service Type", "fieldtype": "Data", "width": 130},
+	{"fieldname": "department", "label": "Department", "fieldtype": "Link",
+		"options": "Church Department", "width": 160},
+	{"fieldname": "tithe", "label": "Tithe", "fieldtype": "Currency", "width": 130},
+	{"fieldname": "conference_offering", "label": "Conference Offering",
+		"fieldtype": "Currency", "width": 160},
+	{"fieldname": "total", "label": "Total", "fieldtype": "Currency", "width": 130},
+]
 
-
-COLUMNS = [
-	_column("month", "Month"),
-	_column("due", "Collected for Remittance", "Currency", width=170),
-	_column("paid", "Remitted", "Currency", width=150),
-	_column("outstanding", "Outstanding", "Currency", width=150),
+SUMMARY_COLUMNS = [
+	{"fieldname": "month", "label": "Month", "fieldtype": "Data", "width": 110},
+	{"fieldname": "due", "label": "Collected for Remittance", "fieldtype": "Currency", "width": 180},
+	{"fieldname": "paid", "label": "Remitted", "fieldtype": "Currency", "width": 150},
+	{"fieldname": "outstanding", "label": "Outstanding", "fieldtype": "Currency", "width": 150},
 ]
 
 
@@ -62,7 +75,7 @@ def _get_context(filters):
 	_authorize()
 	settings = frappe.get_cached_doc("Church Settings")
 	start, end = _get_period_dates(
-		filters.get("period") or "Monthly",
+		filters.get("period") or "Annually",
 		filters.get("to_date"),
 		filters.get("from_date"),
 		settings.week_start_day or "Sunday",
@@ -76,46 +89,195 @@ def _get_context(filters):
 		company=company,
 		from_date=start,
 		to_date=end,
+		view=filters.get("view") or _VIEW_DETAIL,
 	)
 
 
-def _unremitted_batches(context, all_dates=False):
+def _chart(title, chart_type, labels, datasets):
+	return {
+		"title": title,
+		"type": chart_type,
+		"data": {
+			"labels": [str(l) for l in labels],
+			"datasets": [{"name": n, "values": [flt(v) for v in vals]} for n, vals in datasets],
+		},
+	}
+
+
+# ─── Detail view ────────────────────────────────────────────────────────────
+
+def _run_detail(context):
+	"""
+	One row per collection batch per submitted remittance, filtered by remittance_date.
+	Adds a subtotal row after each remittance group.
+	Unremitted batches in the period appear at the bottom.
+	"""
+	Rem = frappe.qb.DocType("Remittance")
+	RB = frappe.qb.DocType("Remittance Batch")
 	CB = frappe.qb.DocType("Collection Batch")
-	q = (
+
+	batch_rows = (
+		frappe.qb.from_(RB)
+		.inner_join(Rem).on(Rem.name == RB.parent)
+		.inner_join(CB).on(CB.name == RB.collection_batch)
+		.select(
+			Rem.name.as_("remittance"),
+			Rem.remittance_date,
+			Rem.conference_bank_account,
+			RB.collection_batch,
+			CB.collection_date,
+			CB.service_type,
+			CB.department,
+			RB.tithe_amount.as_("tithe"),
+			RB.conference_offering_amount.as_("conference_offering"),
+		)
+		.where(Rem.docstatus == 1)
+		.where(Rem.remittance_date >= context.from_date)
+		.where(Rem.remittance_date <= context.to_date)
+		.where(RB.parenttype == "Remittance")
+		.orderby(Rem.remittance_date)
+		.orderby(Rem.name)
+		.orderby(CB.collection_date)
+		.orderby(RB.collection_batch)
+		.run(as_dict=True)
+	)
+
+	rows = []
+	total_tithe = total_offering = total_all = 0.0
+	current_rem = None
+	sub_tithe = sub_offering = 0.0
+
+	def _flush_subtotal():
+		if current_rem is None:
+			return
+		rows.append(frappe._dict(
+			remittance=None,
+			remittance_date=None,
+			conference_bank_account=None,
+			collection_batch=_("Subtotal — {0}").format(current_rem),
+			collection_date=None,
+			service_type=None,
+			department=None,
+			tithe=sub_tithe,
+			conference_offering=sub_offering,
+			total=sub_tithe + sub_offering,
+			_bold=True,
+		))
+
+	for row in batch_rows:
+		if row.remittance != current_rem:
+			_flush_subtotal()
+			current_rem = row.remittance
+			sub_tithe = sub_offering = 0.0
+
+		tithe = flt(row.tithe)
+		offering = flt(row.conference_offering)
+		total = tithe + offering
+		sub_tithe += tithe
+		sub_offering += offering
+		total_tithe += tithe
+		total_offering += offering
+		total_all += total
+
+		rows.append(frappe._dict(
+			remittance=row.remittance,
+			remittance_date=row.remittance_date,
+			conference_bank_account=row.conference_bank_account or "",
+			collection_batch=row.collection_batch,
+			collection_date=row.collection_date,
+			service_type=row.service_type,
+			department=row.department,
+			tithe=tithe,
+			conference_offering=offering,
+			total=total,
+		))
+
+	_flush_subtotal()
+
+	# Unremitted batches in the period
+	unremitted = _unremitted_batches(context)
+	if unremitted:
+		rows.append(frappe._dict(
+			remittance=_("⚠ Not Yet Remitted"),
+			remittance_date=None,
+			conference_bank_account=None,
+			collection_batch=None,
+			collection_date=None,
+			service_type=None,
+			department=None,
+			tithe=None,
+			conference_offering=None,
+			total=None,
+			_bold=True,
+		))
+		pend_tithe = pend_offering = 0.0
+		for b in unremitted:
+			t = flt(b.total_tithe)
+			o = flt(b.total_conference_offering)
+			pend_tithe += t
+			pend_offering += o
+			rows.append(frappe._dict(
+				remittance=None,
+				remittance_date=None,
+				conference_bank_account=None,
+				collection_batch=b.name,
+				collection_date=b.collection_date,
+				service_type=b.service_type,
+				department=b.department,
+				tithe=t,
+				conference_offering=o,
+				total=t + o,
+			))
+		rows.append(frappe._dict(
+			remittance=None,
+			remittance_date=None,
+			conference_bank_account=None,
+			collection_batch=_("Pending Subtotal"),
+			collection_date=None,
+			service_type=None,
+			department=None,
+			tithe=pend_tithe,
+			conference_offering=pend_offering,
+			total=pend_tithe + pend_offering,
+			_bold=True,
+		))
+
+	settings = context.settings
+	currency = getattr(settings, "currency", None)
+	summary = [
+		{"value": total_tithe, "label": _("Total Tithe Remitted"),
+			"datatype": "Currency", "currency": currency},
+		{"value": total_offering, "label": _("Total Conference Offering Remitted"),
+			"datatype": "Currency", "currency": currency},
+		{"value": total_all, "label": _("Grand Total Remitted"),
+			"datatype": "Currency", "currency": currency,
+			"indicator": "Green" if total_all > 0 else "Grey"},
+	]
+	return rows, summary
+
+
+def _unremitted_batches(context):
+	CB = frappe.qb.DocType("Collection Batch")
+	return (
 		frappe.qb.from_(CB)
 		.select(
-			CB.name.as_("batch"),
-			CB.collection_date,
-			CB.total_tithe.as_("tithe"),
-			CB.total_conference_offering.as_("conference_offering"),
-			(CB.total_tithe + CB.total_conference_offering).as_("amount"),
+			CB.name, CB.collection_date, CB.service_type, CB.department,
+			CB.total_tithe, CB.total_conference_offering,
 		)
 		.where(CB.docstatus == 1)
+		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.where((CB.remittance.isnull()) | (CB.remittance == ""))
-		.where((CB.total_tithe != 0) | (CB.total_conference_offering != 0))
+		.where((CB.total_tithe > 0) | (CB.total_conference_offering > 0))
 		.orderby(CB.collection_date)
 		.orderby(CB.name)
+		.run(as_dict=True)
 	)
-	if not all_dates:
-		q = q.where(CB.collection_date >= context.from_date)
-	return q.run(as_dict=True)
 
 
-def _remittance_due_date(collection_date, remittance_day):
-	collection_date = getdate(collection_date)
-	day = min(max(int(remittance_day or 10), 1), monthrange(collection_date.year, collection_date.month)[1])
-	due_date = date(collection_date.year, collection_date.month, day)
-	if due_date < collection_date:
-		next_month = date(
-			collection_date.year + (collection_date.month == 12), collection_date.month % 12 + 1, 1
-		)
-		day = min(max(int(remittance_day or 10), 1), monthrange(next_month.year, next_month.month)[1])
-		due_date = date(next_month.year, next_month.month, day)
-	return due_date
+# ─── Monthly summary view (kept from original) ──────────────────────────────
 
-
-def _remittance_monthly(context):
+def _run_monthly_summary(context):
 	CB = frappe.qb.DocType("Collection Batch")
 	cb_date_expr = _DateFmt(CB.collection_date, "%%Y-%%m")
 	due_rows = (
@@ -145,7 +307,7 @@ def _remittance_monthly(context):
 	outstanding_by_month = {}
 	for row in _unremitted_batches(context):
 		month = getdate(row.collection_date).strftime("%Y-%m")
-		outstanding_by_month[month] = outstanding_by_month.get(month, 0) + flt(row.amount)
+		outstanding_by_month[month] = outstanding_by_month.get(month, 0) + flt(row.total_tithe) + flt(row.total_conference_offering)
 	return [
 		frappe._dict(
 			month=month,
@@ -157,27 +319,37 @@ def _remittance_monthly(context):
 	]
 
 
-def _chart(title, chart_type, labels, datasets):
-	return {
-		"title": title,
-		"type": chart_type,
-		"data": {
-			"labels": [str(l) for l in labels],
-			"datasets": [{"name": n, "values": [flt(v) for v in vals]} for n, vals in datasets],
-		},
-	}
-
+# ─── Entry point ────────────────────────────────────────────────────────────
 
 def execute(filters=None):
 	context = _get_context(filters)
-	rows = _remittance_monthly(context)
+
+	if context.view == _VIEW_SUMMARY:
+		rows = _run_monthly_summary(context)
+		chart = _chart(
+			"Collected vs Remitted by Month",
+			"bar",
+			[row.month for row in rows],
+			[
+				("Collected for Remittance", [row.due for row in rows]),
+				("Remitted", [row.paid for row in rows]),
+			],
+		)
+		return SUMMARY_COLUMNS, rows, None, chart, None
+
+	# Default: detail view
+	rows, summary = _run_detail(context)
+
+	# Chart: total remitted per remittance
+	rem_totals = {}
+	for row in rows:
+		if row.remittance and row.collection_batch and not str(row.collection_batch).startswith("Subtotal"):
+			rem_totals[row.remittance] = rem_totals.get(row.remittance, 0) + flt(row.total)
+
 	chart = _chart(
-		"Collected vs Remitted by Month",
+		"Amount Remitted per Remittance",
 		"bar",
-		[row.month for row in rows],
-		[
-			("Collected for Remittance", [row.due for row in rows]),
-			("Remitted", [row.paid for row in rows]),
-		],
+		list(rem_totals.keys()),
+		[("Total Remitted", list(rem_totals.values()))],
 	)
-	return COLUMNS, rows, None, chart, None
+	return DETAIL_COLUMNS, rows, None, chart, summary

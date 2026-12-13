@@ -3,28 +3,67 @@
  "add_translate_data": 0,
  "columns": [
   {
-   "fieldname": "month",
+   "fieldname": "remittance",
+   "fieldtype": "Link",
+   "label": "Remittance",
+   "options": "Remittance",
+   "width": 180
+  },
+  {
+   "fieldname": "remittance_date",
+   "fieldtype": "Date",
+   "label": "Remittance Date",
+   "width": 130
+  },
+  {
+   "fieldname": "conference_bank_account",
    "fieldtype": "Data",
-   "label": "Month",
-   "width": 140
+   "label": "Paid To (Conference Account)",
+   "width": 200
   },
   {
-   "fieldname": "due",
-   "fieldtype": "Currency",
-   "label": "Collected for Remittance",
-   "width": 170
+   "fieldname": "collection_batch",
+   "fieldtype": "Link",
+   "label": "Collection Batch",
+   "options": "Collection Batch",
+   "width": 190
   },
   {
-   "fieldname": "paid",
-   "fieldtype": "Currency",
-   "label": "Remitted",
-   "width": 150
+   "fieldname": "collection_date",
+   "fieldtype": "Date",
+   "label": "Collection Date",
+   "width": 130
   },
   {
-   "fieldname": "outstanding",
+   "fieldname": "service_type",
+   "fieldtype": "Data",
+   "label": "Service Type",
+   "width": 130
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Church Department",
+   "width": 160
+  },
+  {
+   "fieldname": "tithe",
    "fieldtype": "Currency",
-   "label": "Outstanding",
-   "width": 150
+   "label": "Tithe",
+   "width": 130
+  },
+  {
+   "fieldname": "conference_offering",
+   "fieldtype": "Currency",
+   "label": "Conference Offering",
+   "width": 160
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "width": 130
   }
  ],
  "creation": "2026-11-29 18:52:11.061421",
@@ -34,6 +73,15 @@
  "doctype": "Report",
  "doctype_to_sync": [],
  "filters": [
+  {
+   "default": "Detail by Remittance",
+   "fieldname": "view",
+   "fieldtype": "Select",
+   "label": "View",
+   "mandatory": 0,
+   "options": "Detail by Remittance\nMonthly Summary",
+   "wildcard_filter": 0
+  },
   {
    "default": "Annually",
    "fieldname": "period",
