@@ -574,7 +574,6 @@ def ensure_expense_request_workflow():
 		("Pending Elder Approval", "Warning"),
 		("Approved", "Success"),
 		("Rejected", "Danger"),
-		("Completed", "Success"),
 	]:
 		if not frappe.db.exists("Workflow State", state_name):
 			frappe.get_doc(
@@ -582,13 +581,14 @@ def ensure_expense_request_workflow():
 			).insert(ignore_permissions=True)
 
 	# Ensure Workflow Action Master records exist
-	for action_name in ("Submit for Approval", "Approve", "Reject", "Process", "Resubmit"):
+	for action_name in ("Submit for Approval", "Approve", "Reject", "Resubmit"):
 		if not frappe.db.exists("Workflow Action Master", action_name):
 			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action_name}).insert(
 				ignore_permissions=True
 			)
 
 	wf_name = "Expense Request Approval"
+	# Flow: Board creates → Elder approves → Approved (submitted, docstatus=1)
 	wf_states = [
 		{"state": "Draft", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
 		{
@@ -597,9 +597,8 @@ def ensure_expense_request_workflow():
 			"allow_edit": "Church Elder",
 			"is_optional_state": 0,
 		},
-		{"state": "Approved", "doc_status": "0", "allow_edit": "Church Treasurer", "is_optional_state": 0},
+		{"state": "Approved", "doc_status": "1", "allow_edit": "System Manager", "is_optional_state": 0},
 		{"state": "Rejected", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
-		{"state": "Completed", "doc_status": "1", "allow_edit": "System Manager", "is_optional_state": 0},
 	]
 	wf_transitions = [
 		{
@@ -621,20 +620,6 @@ def ensure_expense_request_workflow():
 			"action": "Reject",
 			"next_state": "Rejected",
 			"allowed": "Church Elder",
-			"allow_self_approval": 1,
-		},
-		{
-			"state": "Approved",
-			"action": "Process",
-			"next_state": "Completed",
-			"allowed": "Church Treasurer",
-			"allow_self_approval": 1,
-		},
-		{
-			"state": "Approved",
-			"action": "Reject",
-			"next_state": "Rejected",
-			"allowed": "Church Treasurer",
 			"allow_self_approval": 1,
 		},
 		{

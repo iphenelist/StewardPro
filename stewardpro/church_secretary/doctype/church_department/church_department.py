@@ -75,7 +75,7 @@ def _refresh_department_expenses(department_name):
 		filters={
 			"department": department_name,
 			"docstatus": 1,
-			"status": ["in", ["Approved", "Completed"]],
+			"status": "Approved",
 			"request_date": ["between", [str(year_start), str(year_end)]],
 		},
 		fields=["name", "request_date", "reason", "total_amount", "status"],
@@ -137,7 +137,7 @@ def get_financial_health(department):
 		.select(ExpReq.request_date, ExpReq.total_amount)
 		.where(ExpReq.department == department)
 		.where(ExpReq.docstatus == 1)
-		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.status == "Approved")
 		.where(ExpReq.request_date >= str(year_start))
 		.where(ExpReq.request_date <= str(year_end))
 		.run(as_dict=True)

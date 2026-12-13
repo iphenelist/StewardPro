@@ -103,7 +103,7 @@ def execute(filters=None):
 		frappe.qb.from_(ExpReq)
 		.select(ExpReq.department, Sum(ExpReq.total_amount).as_("actual"))
 		.where(ExpReq.docstatus == 1)
-		.where(ExpReq.status.isin(["Approved", "Completed"]))
+		.where(ExpReq.status == "Approved")
 		.where(ExpReq.request_date >= year_start)
 		.where(ExpReq.request_date <= to_date)
 		.where(ExpReq.department.isin(dept_names))
