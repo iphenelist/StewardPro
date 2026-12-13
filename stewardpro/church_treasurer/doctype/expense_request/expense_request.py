@@ -34,10 +34,19 @@ class ExpenseRequest(Document):
 		if self.flags.get("allow_workflow_save") or self.flags.get("in_apply_workflow"):
 			return
 
+		# If only the status changed (workflow transition), allow it
+		if self.status != before.status and not self._items_changed(before):
+			return
+
+		# Block content edits once the request has left Draft
 		if before.status != "Draft":
 			frappe.throw(_("Only Draft Expense Requests can be edited"))
-		if self.status != before.status:
-			frappe.throw(_("Use the workflow actions to change the request status"))
+
+	def _items_changed(self, before):
+		return len(self.items) != len(before.items) or any(
+			row.amount != (before.items[i].amount if i < len(before.items) else None)
+			for i, row in enumerate(self.items)
+		)
 
 	def calculate_total(self):
 		precision = get_money_precision()
