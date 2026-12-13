@@ -63,11 +63,11 @@ def execute(filters=None):
 			},
 		}
 		return DEPT_COLUMNS, rows, None, chart, None
-	rows = _run_contact_list(context)
+	rows = _run_contact_list()
 	return CONTACT_COLUMNS, rows, None, None, None
 
 
-def _run_contact_list(context):
+def _run_contact_list():
 	ChurchMember = frappe.qb.DocType("Church Member")
 	ChurchDeptMember = frappe.qb.DocType("Church Department Member")
 	ChurchDept = frappe.qb.DocType("Church Department")

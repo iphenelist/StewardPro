@@ -38,12 +38,10 @@ class ChurchMember(Document):
 			frappe.throw(_("Date of Birth cannot be in the future"))
 		if self.status_changed_on and getdate(self.status_changed_on) > getdate(today()):
 			frappe.throw(_("Status Changed On cannot be in the future"))
-		if self.baptism_date and self.date_of_birth:
-			if getdate(self.baptism_date) < getdate(self.date_of_birth):
-				frappe.throw(_("Baptism Date cannot be before Date of Birth"))
-		if self.membership_date and self.baptism_date:
-			if getdate(self.membership_date) < getdate(self.baptism_date):
-				frappe.throw(_("Membership Date cannot be before Baptism Date"))
+		if self.baptism_date and self.date_of_birth and getdate(self.baptism_date) < getdate(self.date_of_birth):
+			frappe.throw(_("Baptism Date cannot be before Date of Birth"))
+		if self.membership_date and self.baptism_date and getdate(self.membership_date) < getdate(self.baptism_date):
+			frappe.throw(_("Membership Date cannot be before Baptism Date"))
 
 	def validate_household(self):
 		if self.household_head and self.household_head == self.name:

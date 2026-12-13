@@ -11,10 +11,7 @@ class Remittance(Document):
 	def fetch_batches(self):
 		"""Fill the table with submitted Collection Batches that are not yet remitted."""
 		to_date = self.to_date or self.remittance_date
-		if self.from_date:
-			date_filter = ["between", [self.from_date, to_date]]
-		else:
-			date_filter = ["<=", to_date]
+		date_filter = ["between", [self.from_date, to_date]] if self.from_date else ["<=", to_date]
 		rows = frappe.get_all(
 			"Collection Batch",
 			filters={"docstatus": 1, "collection_date": date_filter},

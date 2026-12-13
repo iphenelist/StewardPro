@@ -26,10 +26,7 @@ def _get_settings():
 
 def _acct_config_complete(settings, *fields):
 	"""Return True only if every named field is set on settings."""
-	for f in fields:
-		if not getattr(settings, f, None):
-			return False
-	return True
+	return all(getattr(settings, f, None) for f in fields)
 
 
 def _cancel_je(je_name):

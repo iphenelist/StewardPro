@@ -1,7 +1,6 @@
 import datetime
 
 import frappe
-from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Count, Sum
 from frappe.utils import flt
@@ -115,7 +114,7 @@ def _refresh_department_expenses(department_name):
 	frappe.clear_cache(doctype="Church Department")
 
 
-def on_expense_request_change(doc, method):
+def on_expense_request_change(doc, _method):
 	"""Called from doc_events when an Expense Request is submitted/cancelled/updated."""
 	if doc.department:
 		_refresh_department_expenses(doc.department)

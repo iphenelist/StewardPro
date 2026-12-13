@@ -479,12 +479,6 @@ _TREASURER_SHORTCUTS = [
 ]
 
 # ── Secretary workspace dashboard content ────────────────────────────────────
-_SECRETARY_CHARTS = [
-	{"chart_name": "Member Status Distribution", "label": "Member Status Distribution"},
-	{"chart_name": "Members by Gender", "label": "Members by Gender"},
-	{"chart_name": "New Members Trend", "label": "New Members Trend"},
-	{"chart_name": "Members by Occupation", "label": "Members by Occupation"},
-]
 
 _SECRETARY_CONTENT = [
 	{"id": "sp-sec-n01", "type": "number_card", "data": {"number_card_name": "Total Members", "col": 3}},
@@ -505,12 +499,6 @@ _SECRETARY_CONTENT = [
 ]
 
 # ── Treasurer workspace dashboard content ────────────────────────────────────
-_TREASURER_CHARTS = [
-	{"chart_name": "Collection by Service Type", "label": "Collection by Service Type"},
-	{"chart_name": "Expenses by Department", "label": "Expenses by Department"},
-	{"chart_name": "Monthly Collection Trend", "label": "Monthly Collection Trend"},
-	{"chart_name": "Expense Status Breakdown", "label": "Expense Status Breakdown"},
-]
 
 _TREASURER_CONTENT = [
 	{"id": "sp-tre-n01", "type": "number_card", "data": {"number_card_name": "Submitted Batches", "col": 3}},
@@ -777,7 +765,6 @@ def ensure_workspaces():
 		shortcuts=_SECRETARY_SHORTCUTS,
 		links=_SECRETARY_LINKS,
 		content=_SECRETARY_CONTENT,
-		charts=_SECRETARY_CHARTS,
 		number_cards=_SECRETARY_NUMBER_CARDS,
 		roles=["Church Secretary", "Church Elder", "Church Auditor", "System Manager"],
 	)
@@ -789,7 +776,6 @@ def ensure_workspaces():
 		shortcuts=_TREASURER_SHORTCUTS,
 		links=_TREASURER_LINKS,
 		content=_TREASURER_CONTENT,
-		charts=_TREASURER_CHARTS,
 		number_cards=_TREASURER_NUMBER_CARDS,
 		roles=["Church Treasurer", "Church Board", "Church Auditor", "Church Elder", "System Manager"],
 	)
@@ -797,7 +783,7 @@ def ensure_workspaces():
 
 
 def _upsert_workspace(
-	name, label, module, icon, shortcuts, links=None, content=None, charts=None, number_cards=None, roles=None
+	name, label, module, icon, shortcuts, links=None, content=None, number_cards=None, roles=None
 ):
 	import json as _json
 
