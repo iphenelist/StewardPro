@@ -119,12 +119,14 @@ after_migrate = "stewardpro.install.after_migrate"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"daily": [],
-# 	"hourly": [],
-# 	"weekly": [],
-# 	"monthly": [],
-# }
+scheduler_events = {
+	# Sunday 00:00 = Saturday midnight: auto-create weekly remittance draft
+	"cron": {
+		"0 0 * * 0": [
+			"stewardpro.church_treasurer.auto_remittance.create_weekly_remittance"
+		]
+	},
+}
 
 # Testing
 # -------
