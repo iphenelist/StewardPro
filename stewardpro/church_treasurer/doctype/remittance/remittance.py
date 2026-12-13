@@ -69,9 +69,7 @@ class Remittance(Document):
 
 			je_name = make_remittance_je(self)
 			if je_name:
-				frappe.db.set_value(
-					"Remittance", self.name, "journal_entry", je_name, update_modified=False
-				)
+				frappe.db.set_value("Remittance", self.name, "journal_entry", je_name, update_modified=False)
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "ERPNext JE on Remittance submit")
 

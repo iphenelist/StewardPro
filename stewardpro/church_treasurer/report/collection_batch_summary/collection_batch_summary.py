@@ -23,11 +23,20 @@ SUMMARY_COLUMNS = [
 
 UNREMITTED_COLUMNS = [
 	{"fieldname": "collection_date", "label": "Collection Date", "fieldtype": "Date", "width": 140},
-	{"fieldname": "batch", "label": "Collection Batch", "fieldtype": "Link",
-		"options": "Collection Batch", "width": 200},
+	{
+		"fieldname": "batch",
+		"label": "Collection Batch",
+		"fieldtype": "Link",
+		"options": "Collection Batch",
+		"width": 200,
+	},
 	{"fieldname": "tithe", "label": "Tithe Held", "fieldtype": "Currency", "width": 140},
-	{"fieldname": "conference_offering", "label": "Conference Offering Held",
-		"fieldtype": "Currency", "width": 190},
+	{
+		"fieldname": "conference_offering",
+		"label": "Conference Offering Held",
+		"fieldtype": "Currency",
+		"width": 190,
+	},
 	{"fieldname": "age_days", "label": "Age (Days)", "fieldtype": "Int", "width": 110},
 ]
 

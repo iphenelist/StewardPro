@@ -16,10 +16,14 @@ CONTACT_COLUMNS = [
 ]
 
 DEPT_COLUMNS = [
-	{"fieldname": "department", "label": "Department", "fieldtype": "Link",
-		"options": "Church Department", "width": 160},
-	{"fieldname": "member", "label": "Member", "fieldtype": "Link",
-		"options": "Church Member", "width": 140},
+	{
+		"fieldname": "department",
+		"label": "Department",
+		"fieldtype": "Link",
+		"options": "Church Department",
+		"width": 160,
+	},
+	{"fieldname": "member", "label": "Member", "fieldtype": "Link", "options": "Church Member", "width": 140},
 	{"fieldname": "member_name", "label": "Member Name", "fieldtype": "Data", "width": 180},
 	{"fieldname": "role", "label": "Department Role", "fieldtype": "Data", "width": 140},
 ]

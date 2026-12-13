@@ -43,23 +43,30 @@ def create_weekly_remittance():
 	from_date = batches[0].collection_date
 	to_date = batches[-1].collection_date
 
-	rem = frappe.get_doc({
-		"doctype": "Remittance",
-		"remittance_date": today,
-		"from_date": from_date,
-		"to_date": to_date,
-		"payment_account": payment_account,
-		"notes": _("Auto-created by scheduler on {0}. Please verify amounts, fill in the bank reference number, then submit.").format(today),
-		"conference_bank_account": conference_bank_account,
-	})
+	rem = frappe.get_doc(
+		{
+			"doctype": "Remittance",
+			"remittance_date": today,
+			"from_date": from_date,
+			"to_date": to_date,
+			"payment_account": payment_account,
+			"notes": _(
+				"Auto-created by scheduler on {0}. Please verify amounts, fill in the bank reference number, then submit."
+			).format(today),
+			"conference_bank_account": conference_bank_account,
+		}
+	)
 
 	for batch in batches:
-		rem.append("batches", {
-			"collection_batch": batch.name,
-			"collection_date": batch.collection_date,
-			"tithe_amount": flt(batch.total_tithe),
-			"conference_offering_amount": flt(batch.total_conference_offering),
-		})
+		rem.append(
+			"batches",
+			{
+				"collection_batch": batch.name,
+				"collection_date": batch.collection_date,
+				"tithe_amount": flt(batch.total_tithe),
+				"conference_offering_amount": flt(batch.total_conference_offering),
+			},
+		)
 
 	rem.insert(ignore_permissions=True)
 	frappe.db.commit()
@@ -83,23 +90,23 @@ def _notify_treasurers(remittance_name, batch_count):
 	if not treasurer_users:
 		return
 
-	message = _("Weekly Remittance {0} has been auto-created for {1} collection batch(es). Please review and submit.").format(
-		frappe.bold(remittance_name), batch_count
-	)
-	link = frappe.utils.get_url_to_form("Remittance", remittance_name)
-
+	message = _(
+		"Weekly Remittance {0} has been auto-created for {1} collection batch(es). Please review and submit."
+	).format(frappe.bold(remittance_name), batch_count)
 	for (user,) in treasurer_users:
 		frappe.publish_realtime(
 			"eval_js",
 			f"frappe.msgprint({{ message: {frappe.as_json(message)}, indicator: 'blue', title: 'Remittance Ready' }})",
 			user=user,
 		)
-		frappe.get_doc({
-			"doctype": "Notification Log",
-			"subject": _("Weekly Remittance Created — {0}").format(remittance_name),
-			"email_content": message,
-			"for_user": user,
-			"document_type": "Remittance",
-			"document_name": remittance_name,
-			"type": "Alert",
-		}).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "Notification Log",
+				"subject": _("Weekly Remittance Created — {0}").format(remittance_name),
+				"email_content": message,
+				"for_user": user,
+				"document_type": "Remittance",
+				"document_name": remittance_name,
+				"type": "Alert",
+			}
+		).insert(ignore_permissions=True)

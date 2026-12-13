@@ -129,11 +129,7 @@ doc_events = {
 
 scheduler_events = {
 	# Sunday 00:00 = Saturday midnight: auto-create weekly remittance draft
-	"cron": {
-		"0 0 * * 0": [
-			"stewardpro.church_treasurer.auto_remittance.create_weekly_remittance"
-		]
-	},
+	"cron": {"0 0 * * 0": ["stewardpro.church_treasurer.auto_remittance.create_weekly_remittance"]},
 }
 
 # Testing

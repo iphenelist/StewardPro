@@ -263,9 +263,7 @@ def _run(context):
 		frappe._dict(
 			indicator="Total Expenses", value=expense, details="Approved/Completed Expense Requests"
 		),
-		frappe._dict(
-			indicator="Surplus / (Deficit)", value=surplus, details="Collections less expenses"
-		),
+		frappe._dict(indicator="Surplus / (Deficit)", value=surplus, details="Collections less expenses"),
 		frappe._dict(
 			indicator="Total Remitted to Conference",
 			value=remitted,

@@ -16,7 +16,7 @@ class ChurchSettings(Document):
 
 
 @frappe.whitelist()
-def auto_create_accounts(company):
+def auto_create_accounts(company):  # noqa: C901
 	if not company:
 		frappe.throw(_("Set the Company on the Accounting tab first"))
 
@@ -31,20 +31,20 @@ def auto_create_accounts(company):
 		)
 
 	def _get_or_create(account_name, parent, root_type, account_type="", is_group=0):
-		existing = frappe.db.get_value(
-			"Account", {"account_name": account_name, "company": company}, "name"
-		)
+		existing = frappe.db.get_value("Account", {"account_name": account_name, "company": company}, "name")
 		if existing:
 			return existing, False
-		doc = frappe.get_doc({
-			"doctype": "Account",
-			"account_name": account_name,
-			"parent_account": parent,
-			"root_type": root_type,
-			"account_type": account_type,
-			"company": company,
-			"is_group": is_group,
-		})
+		doc = frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": account_name,
+				"parent_account": parent,
+				"root_type": root_type,
+				"account_type": account_type,
+				"company": company,
+				"is_group": is_group,
+			}
+		)
 		doc.insert(ignore_permissions=True)
 		created.append(doc.name)
 		return doc.name, True
@@ -55,39 +55,56 @@ def auto_create_accounts(company):
 
 	if not income_root or not liability_root or not expense_root:
 		frappe.throw(
-			_("Could not find root accounts for company {0}. "
-			  "Make sure the Chart of Accounts is set up.").format(company)
+			_(
+				"Could not find root accounts for company {0}. Make sure the Chart of Accounts is set up."
+			).format(company)
 		)
 
-	direct_income = frappe.db.get_value(
-		"Account",
-		{"account_name": ["like", "%Direct Income%"], "company": company, "is_group": 1},
-		"name",
-	) or income_root
+	direct_income = (
+		frappe.db.get_value(
+			"Account",
+			{"account_name": ["like", "%Direct Income%"], "company": company, "is_group": 1},
+			"name",
+		)
+		or income_root
+	)
 
-	current_liabilities = frappe.db.get_value(
-		"Account",
-		{"account_name": ["like", "%Current Liabilities%"], "company": company, "is_group": 1},
-		"name",
-	) or liability_root
+	current_liabilities = (
+		frappe.db.get_value(
+			"Account",
+			{"account_name": ["like", "%Current Liabilities%"], "company": company, "is_group": 1},
+			"name",
+		)
+		or liability_root
+	)
 
-	direct_expenses = frappe.db.get_value(
-		"Account",
-		{"account_name": ["like", "%Indirect Expenses%"], "company": company, "is_group": 1},
-		"name",
-	) or frappe.db.get_value(
-		"Account",
-		{"account_name": ["like", "%Direct Expenses%"], "company": company, "is_group": 1},
-		"name",
-	) or expense_root
+	direct_expenses = (
+		frappe.db.get_value(
+			"Account",
+			{"account_name": ["like", "%Indirect Expenses%"], "company": company, "is_group": 1},
+			"name",
+		)
+		or frappe.db.get_value(
+			"Account",
+			{"account_name": ["like", "%Direct Expenses%"], "company": company, "is_group": 1},
+			"name",
+		)
+		or expense_root
+	)
 
 	church_income_group, _n = _get_or_create("Church Income", direct_income, "Income", is_group=1)
-	church_liability_group, _n = _get_or_create("Church Liabilities", current_liabilities, "Liability", is_group=1)
+	church_liability_group, _n = _get_or_create(
+		"Church Liabilities", current_liabilities, "Liability", is_group=1
+	)
 	church_expense_group, _n = _get_or_create("Church Expenses", direct_expenses, "Expense", is_group=1)
 
 	tithe_acct, _n = _get_or_create("Tithe Income", church_income_group, "Income", "Income Account")
-	local_off_acct, _n = _get_or_create("Local Offering Income", church_income_group, "Income", "Income Account")
-	conf_off_acct, _n = _get_or_create("Conference Offering Income", church_income_group, "Income", "Income Account")
+	local_off_acct, _n = _get_or_create(
+		"Local Offering Income", church_income_group, "Income", "Income Account"
+	)
+	conf_off_acct, _n = _get_or_create(
+		"Conference Offering Income", church_income_group, "Income", "Income Account"
+	)
 
 	conf_payable_acct, _n = _get_or_create("Due to Conference", church_liability_group, "Liability")
 	exp_payable_acct, _n = _get_or_create("Church Expense Payable", church_liability_group, "Liability")
@@ -110,13 +127,15 @@ def auto_create_accounts(company):
 		full = f"{cc_name} - {abbr}" if abbr else cc_name
 		if frappe.db.exists("Cost Center", full):
 			return full, False
-		doc = frappe.get_doc({
-			"doctype": "Cost Center",
-			"cost_center_name": cc_name,
-			"parent_cost_center": parent_cc,
-			"is_group": is_group,
-			"company": company,
-		})
+		doc = frappe.get_doc(
+			{
+				"doctype": "Cost Center",
+				"cost_center_name": cc_name,
+				"parent_cost_center": parent_cc,
+				"is_group": is_group,
+				"company": company,
+			}
+		)
 		doc.insert(ignore_permissions=True)
 		created.append(doc.name)
 		return doc.name, True
@@ -127,7 +146,9 @@ def auto_create_accounts(company):
 	dept_cc_group = frappe.db.get_value("Church Settings", "Church Settings", "department_cost_center_group")
 	if cc_parent and not dept_cc_group:
 		dept_cc_group, _n = _get_or_create_cc("Departments", cc_parent, is_group=1)
-		frappe.db.set_value("Church Settings", "Church Settings", "department_cost_center_group", dept_cc_group)
+		frappe.db.set_value(
+			"Church Settings", "Church Settings", "department_cost_center_group", dept_cc_group
+		)
 
 	departments = frappe.get_all(
 		"Church Department",
@@ -138,8 +159,12 @@ def auto_create_accounts(company):
 	for dept in departments:
 		# expense account
 		if not dept.expense_account:
-			acct, _n = _get_or_create(f"{dept.department_name} Expenses", church_expense_group, "Expense", "Expense Account")
-			frappe.db.set_value("Church Department", dept.name, "expense_account", acct, update_modified=False)
+			acct, _n = _get_or_create(
+				f"{dept.department_name} Expenses", church_expense_group, "Expense", "Expense Account"
+			)
+			frappe.db.set_value(
+				"Church Department", dept.name, "expense_account", acct, update_modified=False
+			)
 			dept_accounts_created.append(f"{dept.department_name} expense → {acct}")
 
 		# cost center

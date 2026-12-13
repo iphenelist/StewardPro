@@ -94,60 +94,76 @@ def make_collection_je(batch):
 	accounts = []
 
 	# Step 1 - recognise cash received
-	accounts.append({
-		"account": s.cash_account,
-		"debit_in_account_currency": total_amount,
-		"cost_center": cost_center,
-	})
+	accounts.append(
+		{
+			"account": s.cash_account,
+			"debit_in_account_currency": total_amount,
+			"cost_center": cost_center,
+		}
+	)
 	if total_tithe:
-		accounts.append({
-			"account": s.tithe_income_account,
-			"credit_in_account_currency": total_tithe,
-			"cost_center": cost_center,
-		})
+		accounts.append(
+			{
+				"account": s.tithe_income_account,
+				"credit_in_account_currency": total_tithe,
+				"cost_center": cost_center,
+			}
+		)
 	if total_conf_off:
-		accounts.append({
-			"account": s.conference_offering_income_account,
-			"credit_in_account_currency": total_conf_off,
-			"cost_center": cost_center,
-		})
+		accounts.append(
+			{
+				"account": s.conference_offering_income_account,
+				"credit_in_account_currency": total_conf_off,
+				"cost_center": cost_center,
+			}
+		)
 	if total_local:
-		accounts.append({
-			"account": s.local_offering_income_account,
-			"credit_in_account_currency": total_local,
-			"cost_center": local_cost_center,
-		})
+		accounts.append(
+			{
+				"account": s.local_offering_income_account,
+				"credit_in_account_currency": total_local,
+				"cost_center": local_cost_center,
+			}
+		)
 
 	# Step 2 - reclassify tithe + conference offering as a liability
 	if total_remittance:
 		if total_tithe:
-			accounts.append({
-				"account": s.tithe_income_account,
-				"debit_in_account_currency": total_tithe,
-				"cost_center": cost_center,
-			})
+			accounts.append(
+				{
+					"account": s.tithe_income_account,
+					"debit_in_account_currency": total_tithe,
+					"cost_center": cost_center,
+				}
+			)
 		if total_conf_off:
-			accounts.append({
-				"account": s.conference_offering_income_account,
-				"debit_in_account_currency": total_conf_off,
+			accounts.append(
+				{
+					"account": s.conference_offering_income_account,
+					"debit_in_account_currency": total_conf_off,
+					"cost_center": cost_center,
+				}
+			)
+		accounts.append(
+			{
+				"account": s.conference_payable_account,
+				"credit_in_account_currency": total_remittance,
 				"cost_center": cost_center,
-			})
-		accounts.append({
-			"account": s.conference_payable_account,
-			"credit_in_account_currency": total_remittance,
-			"cost_center": cost_center,
-		})
+			}
+		)
 
-	je = frappe.get_doc({
-		"doctype": "Journal Entry",
-		"voucher_type": "Journal Entry",
-		"posting_date": batch.collection_date or nowdate(),
-		"company": s.company,
-		"accounts": accounts,
-		"user_remark": _(
-			"Collection Batch {0} — {1} on {2}"
-		).format(batch.name, batch.service_type, batch.collection_date),
-	})
+	je = frappe.get_doc(
+		{
+			"doctype": "Journal Entry",
+			"voucher_type": "Journal Entry",
+			"posting_date": batch.collection_date or nowdate(),
+			"company": s.company,
+			"accounts": accounts,
+			"user_remark": _("Collection Batch {0} — {1} on {2}").format(
+				batch.name, batch.service_type, batch.collection_date
+			),
+		}
+	)
 	je.insert(ignore_permissions=True)
 	je.submit()
 	return je.name
@@ -184,29 +200,31 @@ def make_remittance_je(remittance):
 
 	cost_center = s.default_cost_center or None
 
-	je = frappe.get_doc({
-		"doctype": "Journal Entry",
-		"voucher_type": "Journal Entry",
-		"posting_date": remittance.remittance_date or nowdate(),
-		"company": s.company,
-		"cheque_no": remittance.reference_no or remittance.name,
-		"cheque_date": remittance.remittance_date or nowdate(),
-		"accounts": [
-			{
-				"account": s.conference_payable_account,
-				"debit_in_account_currency": total,
-				"cost_center": cost_center,
-			},
-			{
-				"account": credit_account,
-				"credit_in_account_currency": total,
-				"cost_center": cost_center,
-			},
-		],
-		"user_remark": _("Remittance {0} to Conference — {1}").format(
-			remittance.name, remittance.remittance_date
-		),
-	})
+	je = frappe.get_doc(
+		{
+			"doctype": "Journal Entry",
+			"voucher_type": "Journal Entry",
+			"posting_date": remittance.remittance_date or nowdate(),
+			"company": s.company,
+			"cheque_no": remittance.reference_no or remittance.name,
+			"cheque_date": remittance.remittance_date or nowdate(),
+			"accounts": [
+				{
+					"account": s.conference_payable_account,
+					"debit_in_account_currency": total,
+					"cost_center": cost_center,
+				},
+				{
+					"account": credit_account,
+					"credit_in_account_currency": total,
+					"cost_center": cost_center,
+				},
+			],
+			"user_remark": _("Remittance {0} to Conference — {1}").format(
+				remittance.name, remittance.remittance_date
+			),
+		}
+	)
 	je.insert(ignore_permissions=True)
 	je.submit()
 	return je.name
@@ -236,9 +254,7 @@ def make_expense_je(expense_request):
 		)
 		return None
 
-	expense_account = frappe.db.get_value(
-		"Church Department", expense_request.department, "expense_account"
-	)
+	expense_account = frappe.db.get_value("Church Department", expense_request.department, "expense_account")
 	if not expense_account:
 		frappe.log_error(
 			f"Church Department {expense_request.department} has no expense_account — JE not created",
@@ -253,29 +269,31 @@ def make_expense_je(expense_request):
 
 	cost_center = s.default_cost_center or None
 
-	je = frappe.get_doc({
-		"doctype": "Journal Entry",
-		"voucher_type": "Journal Entry",
-		"posting_date": nowdate(),
-		"company": s.company,
-		"accounts": [
-			{
-				"account": expense_account,
-				"debit_in_account_currency": total,
-				"cost_center": cost_center,
-			},
-			{
-				"account": s.cash_account,
-				"credit_in_account_currency": total,
-				"cost_center": cost_center,
-			},
-		],
-		"user_remark": _("Expense {0} — {1} — {2}").format(
-			expense_request.name,
-			expense_request.department,
-			expense_request.reason or "",
-		),
-	})
+	je = frappe.get_doc(
+		{
+			"doctype": "Journal Entry",
+			"voucher_type": "Journal Entry",
+			"posting_date": nowdate(),
+			"company": s.company,
+			"accounts": [
+				{
+					"account": expense_account,
+					"debit_in_account_currency": total,
+					"cost_center": cost_center,
+				},
+				{
+					"account": s.cash_account,
+					"credit_in_account_currency": total,
+					"cost_center": cost_center,
+				},
+			],
+			"user_remark": _("Expense {0} — {1} — {2}").format(
+				expense_request.name,
+				expense_request.department,
+				expense_request.reason or "",
+			),
+		}
+	)
 	je.insert(ignore_permissions=True)
 	je.submit()
 	return je.name
@@ -283,6 +301,4 @@ def make_expense_je(expense_request):
 
 def cancel_expense_je(expense_request):
 	_cancel_je(expense_request.journal_entry)
-	frappe.db.set_value(
-		"Expense Request", expense_request.name, "journal_entry", None, update_modified=False
-	)
+	frappe.db.set_value("Expense Request", expense_request.name, "journal_entry", None, update_modified=False)

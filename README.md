@@ -20,7 +20,7 @@ No ERPNext required — runs on Frappe alone.
 StewardPro helps a local SDA church manage its two core administrative functions:
 
 1. **Membership** — keep an accurate register of church members, track status changes (baptism, transfer, removal), manage ministry departments and their budgets.
-2. **Finance** — record every Sabbath/midweek collection, remit conference portions to the union, control local spending through an elder-approved expense workflow, and produce financial reports for the treasurer and auditor.
+2. **Finance** — record every Sabbath/midweek collection, remit conference portions to the union, control local spending through an elder-approved expense workflow, monitor department budgets, and produce financial reports for the treasurer and auditor.
 
 ---
 
@@ -29,7 +29,7 @@ StewardPro helps a local SDA church manage its two core administrative functions
 | Workspace | Primary role | Purpose |
 |---|---|---|
 | **Church Secretary** | Church Secretary | Membership records, departments, attendance, member reports |
-| **Church Treasurer** | Church Treasurer | Collections, remittances, expense requests, financial reports |
+| **Church Treasurer** | Church Treasurer | Collections, remittances, expense requests, budget monitoring, financial reports |
 
 ---
 
@@ -40,7 +40,18 @@ StewardPro helps a local SDA church manage its two core administrative functions
 | Doctype | Description |
 |---|---|
 | **Church Member** | Full membership record — name, status (Active / Inactive / Transferred Out / Deceased / Removed), baptism date, household, mobile, occupation. Auto-numbered `MBR-#####`. |
-| **Church Department** | Ministry department (e.g. Youth, ACS, Sabbath School) with an annual budget and a child table of members and their roles. Each department has a manager (Church Board member) who is automatically granted a User Permission scoped to that department. |
+| **Church Department** | Ministry department (e.g. Youth, ACS, Sabbath School) with approved annual budget, year-to-date expenses, budget variance, and a full expense history child table (auto-populated). Each department has a manager (Church Board member) who is automatically granted a User Permission scoped to that department. |
+
+### Department Financial Health
+
+Each Church Department form has two action buttons:
+
+- **Refresh Expenses** — recomputes year-to-date expense totals and rebuilds the expense history table on demand.
+- **Financial Health** — opens a pop-up dialog showing:
+  - Approved Annual Budget, Expenses This Year, Budget Remaining (colour-coded)
+  - Department Offering Income YTD (if any)
+  - Budget utilisation progress bar (green < 70 %, orange < 90 %, red ≥ 90 %)
+  - Monthly Expenses bar chart
 
 ### Reports (Church Secretary)
 
@@ -71,7 +82,7 @@ Service conducted
        │
        ▼
   Remittance  ──(child rows)──▶  Remittance Batch
-  REM-YYYY-#####                 (one row per Collection Batch)
+  REM-YYYY-#####                 (one row per submitted Collection Batch)
   Groups batches into a
   single conference payment
        │
@@ -88,6 +99,9 @@ Service conducted
 **Two-counter validation**
 When *Require Two Counters* is enabled in Church Settings, a Collection Batch cannot be submitted unless both `counter_1` and `counter_2` are set and `counted_cash == total_amount`.
 
+**Remittance batch filter**
+Only submitted Collection Batches (docstatus = 1) are selectable when building a Remittance, preventing accidental inclusion of unfinished batches.
+
 ### Expense Request flow
 
 ```
@@ -99,16 +113,42 @@ Church Board member creates Expense Request (Draft)
        │
        │  Church Elder: Approve or Reject
        ▼
-  Approved ─────────────────────────────────▶ Completed
-  (Church Treasurer marks complete            (Church Treasurer)
-   after payment is made)
+  Approved
        │
-       └──▶ Rejected
+       │  Church Treasurer: Process (submits document — docstatus = 1)
+       ▼
+  Completed ◀─── triggers auto-refresh of Department expense log
+       │
+       └──▶ Rejected (Board member can Resubmit)
 ```
 
-- Each department has an `annual_budget`; the form shows real-time budget spent, pending commitments, and remaining funds
-- Only the Church Elder can approve or reject; only the Church Treasurer can mark as completed
-- The request is locked for editing once it leaves Draft status
+- Only the Church Elder can approve or reject; only the Church Treasurer can mark as Completed (which submits the document)
+- Submitting an Expense Request automatically updates the department's year-to-date expense total and rebuilds the expense history table
+
+### Budget Monitoring flow
+
+```
+Church Board member creates Church Budget (Draft)
+       │
+       │  Workflow: "Submit for Review"
+       ▼
+  Pending Elder Review
+       │
+       │  Church Elder: "Elder Approve" or Reject
+       ▼
+  Pending Treasurer Approval
+       │
+       │  Church Treasurer: "Treasurer Approve" or Reject
+       ▼
+  Approved ──▶ auto-syncs total_amount → Church Department.annual_budget
+               and recalculates budget_variance
+       │
+       └──▶ Rejected (Board member can Revise and resubmit)
+```
+
+- One active budget per department per fiscal year (duplicates blocked)
+- Approved budget amount automatically propagates to the department record
+- Budget Items child table: `amount = qty × unit_cost` (auto-calculated in the form)
 
 ### Doctypes (Church Treasurer)
 
@@ -118,9 +158,12 @@ Church Board member creates Expense Request (Draft)
 | **Collection Batch** | Records all contributions from a single service. Submittable. Auto-numbered `COL-YYYY-#####`. |
 | **Collection Contribution** | Child table row — member, tithe amount, offering amount, computed conference/local split. |
 | **Remittance** | Groups submitted Collection Batches into a conference remittance. Submittable. Auto-numbered `REM-YYYY-#####`. |
-| **Remittance Batch** | Child table row — links a Collection Batch into a Remittance. |
-| **Expense Request** | Department spend request with an elder-approval workflow. Auto-numbered `EXP-REQ-YYYY-#####`. |
+| **Remittance Batch** | Child table row — links a submitted Collection Batch into a Remittance. |
+| **Expense Request** | Department spend request with an elder-approval workflow. Submitted by the Treasurer when completed. Auto-numbered `EXP-REQ-YYYY-#####`. |
 | **Expense Request Item** | Child table row — description, qty, rate, amount. |
+| **Church Budget** | Annual department budget submitted by Board, reviewed by Elder, approved by Treasurer. Auto-numbered `BDGT-{year}-{dept}-#####`. |
+| **Church Budget Item** | Child table row — description, qty, unit cost, amount (auto-calculated). |
+| **Church Department Expense Log** | Auto-populated child table on Church Department showing all submitted/completed Expense Requests for the current year. |
 
 ### Reports (Church Treasurer)
 
@@ -131,7 +174,7 @@ Church Board member creates Expense Request (Draft)
 | Remittance Report | Conference remittances submitted with breakdown by batch |
 | Financial Health Summary | High-level snapshot: income, expenses, remitted vs. unremitted liabilities |
 | Collection Batch Summary | Batch-by-batch table of amounts and counter staff |
-| Budget vs Actual | Department budget targets vs. completed Expense Requests for the year |
+| Budget vs Actual | Approved Church Budget vs. completed Expense Requests per department — supports Year-to-Date (pro-rated) and Annual views, with bar chart |
 | Cash and Bank Position | Monthly running balance (collections − remittances − local expenses) |
 | Department Expenses and Projects | Expense Requests per department with approval status |
 
@@ -142,9 +185,9 @@ Church Board member creates Expense Request (Draft)
 | Role | Who holds it | What they can do |
 |---|---|---|
 | **Church Secretary** | Church clerk / secretary | Church Secretary workspace — manage members, departments, run membership reports |
-| **Church Treasurer** | Financial officer | Church Treasurer workspace — manage collections, remittances, expense requests, all financial reports |
-| **Church Board** | Board members | Create and edit Expense Requests for their department; view financial reports |
-| **Church Elder** | Presiding elder | Approve or reject Expense Requests; read-only on all reports |
+| **Church Treasurer** | Financial officer | Church Treasurer workspace — manage collections, remittances, budgets, expense requests, all financial reports |
+| **Church Board** | Department leaders | Create Expense Requests and Church Budgets for their department; view Financial Health popup; view financial reports |
+| **Church Elder** | Presiding elder | Approve or reject Expense Requests and Church Budgets; read-only on all reports |
 | **Church Auditor** | Internal / external auditor | Read-only access to all financial reports |
 | **System Manager** | Administrator | Full access to all doctypes and configuration |
 
@@ -175,6 +218,8 @@ bench --site <your-site> migrate
 - 5 app roles (Church Secretary, Treasurer, Board, Elder, Auditor)
 - 14 default SDA ministry departments (ACS, Children's Ministries, Youth Ministries …)
 - Church Secretary and Church Treasurer workspaces
+- Expense Request Approval workflow (Board → Elder → Treasurer)
+- Church Budget Approval workflow (Board → Elder → Treasurer)
 
 ---
 

@@ -103,4 +103,3 @@ class CollectionBatch(Document):
 				frappe.throw(_("Two counters are required before this batch can be submitted"))
 			if self.counter_1 == self.counter_2:
 				frappe.throw(_("Counter 1 and Counter 2 must be two different people"))
-

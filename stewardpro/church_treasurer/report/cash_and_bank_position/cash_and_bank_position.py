@@ -2,8 +2,8 @@ from datetime import date, timedelta
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
 from frappe.query_builder.functions import CustomFunction as _CustomFn
+from frappe.query_builder.functions import Sum
 from frappe.utils import flt, getdate, nowdate
 
 _DateFmt = _CustomFn("DATE_FORMAT", ["date_field", "fmt"])

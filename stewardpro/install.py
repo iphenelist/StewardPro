@@ -515,8 +515,16 @@ _TREASURER_CHARTS = [
 _TREASURER_CONTENT = [
 	{"id": "sp-tre-n01", "type": "number_card", "data": {"number_card_name": "Submitted Batches", "col": 3}},
 	{"id": "sp-tre-n02", "type": "number_card", "data": {"number_card_name": "Unremitted Batches", "col": 3}},
-	{"id": "sp-tre-n03", "type": "number_card", "data": {"number_card_name": "Pending Expense Requests", "col": 3}},
-	{"id": "sp-tre-n04", "type": "number_card", "data": {"number_card_name": "Approved Expense Requests", "col": 3}},
+	{
+		"id": "sp-tre-n03",
+		"type": "number_card",
+		"data": {"number_card_name": "Pending Expense Requests", "col": 3},
+	},
+	{
+		"id": "sp-tre-n04",
+		"type": "number_card",
+		"data": {"number_card_name": "Approved Expense Requests", "col": 3},
+	},
 	{"id": "sp-tre-c01", "type": "chart", "data": {"chart_name": "Collection by Service Type", "col": 6}},
 	{"id": "sp-tre-c02", "type": "chart", "data": {"chart_name": "Expenses by Department", "col": 6}},
 	{"id": "sp-tre-c03", "type": "chart", "data": {"chart_name": "Monthly Collection Trend", "col": 6}},
@@ -526,10 +534,18 @@ _TREASURER_CONTENT = [
 	{"id": "sp-tre-s03", "type": "shortcut", "data": {"shortcut_name": "Remittance", "col": 3}},
 	{"id": "sp-tre-s04", "type": "shortcut", "data": {"shortcut_name": "Church Settings", "col": 3}},
 	{"id": "sp-tre-s04b", "type": "shortcut", "data": {"shortcut_name": "Church Budget", "col": 3}},
-	{"id": "sp-tre-s05", "type": "shortcut", "data": {"shortcut_name": "Member Contribution Report", "col": 3}},
+	{
+		"id": "sp-tre-s05",
+		"type": "shortcut",
+		"data": {"shortcut_name": "Member Contribution Report", "col": 3},
+	},
 	{"id": "sp-tre-s06", "type": "shortcut", "data": {"shortcut_name": "Collection Batch Summary", "col": 3}},
 	{"id": "sp-tre-s07", "type": "shortcut", "data": {"shortcut_name": "Budget vs Actual", "col": 3}},
-	{"id": "sp-tre-s08", "type": "shortcut", "data": {"shortcut_name": "Department Expenses and Projects", "col": 3}},
+	{
+		"id": "sp-tre-s08",
+		"type": "shortcut",
+		"data": {"shortcut_name": "Department Expenses and Projects", "col": 3},
+	},
 ]
 
 
@@ -561,9 +577,9 @@ def ensure_expense_request_workflow():
 		("Completed", "Success"),
 	]:
 		if not frappe.db.exists("Workflow State", state_name):
-			frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": state_name, "style": style}).insert(
-				ignore_permissions=True
-			)
+			frappe.get_doc(
+				{"doctype": "Workflow State", "workflow_state_name": state_name, "style": style}
+			).insert(ignore_permissions=True)
 
 	# Ensure Workflow Action Master records exist
 	for action_name in ("Submit for Approval", "Approve", "Reject", "Process", "Resubmit"):
@@ -574,19 +590,60 @@ def ensure_expense_request_workflow():
 
 	wf_name = "Expense Request Approval"
 	wf_states = [
-		{"state": "Draft",                  "doc_status": "0", "allow_edit": "Church Board",    "is_optional_state": 0},
-		{"state": "Pending Elder Approval", "doc_status": "0", "allow_edit": "Church Elder",    "is_optional_state": 0},
-		{"state": "Approved",               "doc_status": "0", "allow_edit": "Church Treasurer","is_optional_state": 0},
-		{"state": "Rejected",               "doc_status": "0", "allow_edit": "Church Board",    "is_optional_state": 0},
-		{"state": "Completed",              "doc_status": "1", "allow_edit": "System Manager",  "is_optional_state": 0},
+		{"state": "Draft", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
+		{
+			"state": "Pending Elder Approval",
+			"doc_status": "0",
+			"allow_edit": "Church Elder",
+			"is_optional_state": 0,
+		},
+		{"state": "Approved", "doc_status": "0", "allow_edit": "Church Treasurer", "is_optional_state": 0},
+		{"state": "Rejected", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
+		{"state": "Completed", "doc_status": "1", "allow_edit": "System Manager", "is_optional_state": 0},
 	]
 	wf_transitions = [
-		{"state": "Draft",                  "action": "Submit for Approval", "next_state": "Pending Elder Approval", "allowed": "Church Board",    "allow_self_approval": 1},
-		{"state": "Pending Elder Approval", "action": "Approve",            "next_state": "Approved",               "allowed": "Church Elder",    "allow_self_approval": 1},
-		{"state": "Pending Elder Approval", "action": "Reject",             "next_state": "Rejected",               "allowed": "Church Elder",    "allow_self_approval": 1},
-		{"state": "Approved",               "action": "Process",            "next_state": "Completed",              "allowed": "Church Treasurer","allow_self_approval": 1},
-		{"state": "Approved",               "action": "Reject",             "next_state": "Rejected",               "allowed": "Church Treasurer","allow_self_approval": 1},
-		{"state": "Rejected",               "action": "Resubmit",           "next_state": "Draft",                  "allowed": "Church Board",    "allow_self_approval": 1},
+		{
+			"state": "Draft",
+			"action": "Submit for Approval",
+			"next_state": "Pending Elder Approval",
+			"allowed": "Church Board",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Elder Approval",
+			"action": "Approve",
+			"next_state": "Approved",
+			"allowed": "Church Elder",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Elder Approval",
+			"action": "Reject",
+			"next_state": "Rejected",
+			"allowed": "Church Elder",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Approved",
+			"action": "Process",
+			"next_state": "Completed",
+			"allowed": "Church Treasurer",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Approved",
+			"action": "Reject",
+			"next_state": "Rejected",
+			"allowed": "Church Treasurer",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Rejected",
+			"action": "Resubmit",
+			"next_state": "Draft",
+			"allowed": "Church Board",
+			"allow_self_approval": 1,
+		},
 	]
 
 	if frappe.db.exists("Workflow", wf_name):
@@ -633,25 +690,71 @@ def ensure_church_budget_workflow():
 	# Workflow Action Masters
 	for action_name in ("Submit for Review", "Elder Approve", "Treasurer Approve", "Reject", "Revise"):
 		if not frappe.db.exists("Workflow Action Master", action_name):
-			frappe.get_doc(
-				{"doctype": "Workflow Action Master", "workflow_action_name": action_name}
-			).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action_name}).insert(
+				ignore_permissions=True
+			)
 
 	wf_name = "Church Budget Approval"
 	wf_states = [
-		{"state": "Draft",                       "doc_status": "0", "allow_edit": "Church Board",     "is_optional_state": 0},
-		{"state": "Pending Elder Review",        "doc_status": "0", "allow_edit": "Church Elder",     "is_optional_state": 0},
-		{"state": "Pending Treasurer Approval",  "doc_status": "0", "allow_edit": "Church Treasurer", "is_optional_state": 0},
-		{"state": "Approved",                    "doc_status": "0", "allow_edit": "System Manager",   "is_optional_state": 0},
-		{"state": "Rejected",                    "doc_status": "0", "allow_edit": "Church Board",     "is_optional_state": 0},
+		{"state": "Draft", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
+		{
+			"state": "Pending Elder Review",
+			"doc_status": "0",
+			"allow_edit": "Church Elder",
+			"is_optional_state": 0,
+		},
+		{
+			"state": "Pending Treasurer Approval",
+			"doc_status": "0",
+			"allow_edit": "Church Treasurer",
+			"is_optional_state": 0,
+		},
+		{"state": "Approved", "doc_status": "0", "allow_edit": "System Manager", "is_optional_state": 0},
+		{"state": "Rejected", "doc_status": "0", "allow_edit": "Church Board", "is_optional_state": 0},
 	]
 	wf_transitions = [
-		{"state": "Draft",                      "action": "Submit for Review",  "next_state": "Pending Elder Review",       "allowed": "Church Board",     "allow_self_approval": 1},
-		{"state": "Pending Elder Review",       "action": "Elder Approve",      "next_state": "Pending Treasurer Approval", "allowed": "Church Elder",     "allow_self_approval": 1},
-		{"state": "Pending Elder Review",       "action": "Reject",             "next_state": "Rejected",                   "allowed": "Church Elder",     "allow_self_approval": 1},
-		{"state": "Pending Treasurer Approval", "action": "Treasurer Approve",  "next_state": "Approved",                   "allowed": "Church Treasurer", "allow_self_approval": 1},
-		{"state": "Pending Treasurer Approval", "action": "Reject",             "next_state": "Rejected",                   "allowed": "Church Treasurer", "allow_self_approval": 1},
-		{"state": "Rejected",                   "action": "Revise",             "next_state": "Draft",                      "allowed": "Church Board",     "allow_self_approval": 1},
+		{
+			"state": "Draft",
+			"action": "Submit for Review",
+			"next_state": "Pending Elder Review",
+			"allowed": "Church Board",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Elder Review",
+			"action": "Elder Approve",
+			"next_state": "Pending Treasurer Approval",
+			"allowed": "Church Elder",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Elder Review",
+			"action": "Reject",
+			"next_state": "Rejected",
+			"allowed": "Church Elder",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Treasurer Approval",
+			"action": "Treasurer Approve",
+			"next_state": "Approved",
+			"allowed": "Church Treasurer",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Pending Treasurer Approval",
+			"action": "Reject",
+			"next_state": "Rejected",
+			"allowed": "Church Treasurer",
+			"allow_self_approval": 1,
+		},
+		{
+			"state": "Rejected",
+			"action": "Revise",
+			"next_state": "Draft",
+			"allowed": "Church Board",
+			"allow_self_approval": 1,
+		},
 	]
 
 	if frappe.db.exists("Workflow", wf_name):
@@ -708,7 +811,9 @@ def ensure_workspaces():
 	frappe.clear_cache(doctype="Workspace")
 
 
-def _upsert_workspace(name, label, module, icon, shortcuts, links=None, content=None, charts=None, number_cards=None, roles=None):
+def _upsert_workspace(
+	name, label, module, icon, shortcuts, links=None, content=None, charts=None, number_cards=None, roles=None
+):
 	import json as _json
 
 	ws_fields = {

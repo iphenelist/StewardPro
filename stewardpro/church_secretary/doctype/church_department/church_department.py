@@ -33,28 +33,34 @@ def _ensure_cost_center(department):
 		group_name = f"Departments - {abbr}" if abbr else "Departments"
 		if not frappe.db.exists("Cost Center", group_name):
 			default_cc = getattr(settings, "default_cost_center", None)
-			parent_cc = frappe.db.get_value("Cost Center", default_cc, "parent_cost_center") if default_cc else None
+			parent_cc = (
+				frappe.db.get_value("Cost Center", default_cc, "parent_cost_center") if default_cc else None
+			)
 			if not parent_cc:
 				return
-			frappe.get_doc({
-				"doctype": "Cost Center",
-				"cost_center_name": "Departments",
-				"parent_cost_center": parent_cc,
-				"is_group": 1,
-				"company": company,
-			}).insert(ignore_permissions=True)
+			frappe.get_doc(
+				{
+					"doctype": "Cost Center",
+					"cost_center_name": "Departments",
+					"parent_cost_center": parent_cc,
+					"is_group": 1,
+					"company": company,
+				}
+			).insert(ignore_permissions=True)
 		group = group_name
 		frappe.db.set_value("Church Settings", "Church Settings", "department_cost_center_group", group)
 
 	cc_name = f"{department.department_name} - {abbr}" if abbr else department.department_name
 	if not frappe.db.exists("Cost Center", cc_name):
-		frappe.get_doc({
-			"doctype": "Cost Center",
-			"cost_center_name": department.department_name,
-			"parent_cost_center": group,
-			"is_group": 0,
-			"company": company,
-		}).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "Cost Center",
+				"cost_center_name": department.department_name,
+				"parent_cost_center": group,
+				"is_group": 0,
+				"company": company,
+			}
+		).insert(ignore_permissions=True)
 	frappe.db.set_value("Church Department", department.name, "cost_center", cc_name)
 
 
@@ -91,17 +97,19 @@ def _refresh_department_expenses(department_name):
 	frappe.db.delete("Church Department Expense Log", {"parent": department_name})
 	for idx, e in enumerate(expenses, start=1):
 		row = frappe.new_doc("Church Department Expense Log")
-		row.update({
-			"parent": department_name,
-			"parenttype": "Church Department",
-			"parentfield": "expense_log",
-			"idx": idx,
-			"expense_request": e.name,
-			"expense_date": e.request_date,
-			"description": e.purpose or e.name,
-			"amount": e.total_amount,
-			"status": e.status,
-		})
+		row.update(
+			{
+				"parent": department_name,
+				"parenttype": "Church Department",
+				"parentfield": "expense_log",
+				"idx": idx,
+				"expense_request": e.name,
+				"expense_date": e.request_date,
+				"description": e.purpose or e.name,
+				"amount": e.total_amount,
+				"status": e.status,
+			}
+		)
 		row.db_insert()
 
 	frappe.clear_cache(doctype="Church Department")
@@ -138,7 +146,11 @@ def get_financial_health(department):
 	monthly = {m: 0.0 for m in range(1, 13)}
 	for e in expense_rows:
 		if e.request_date:
-			d = e.request_date if isinstance(e.request_date, datetime.date) else frappe.utils.getdate(e.request_date)
+			d = (
+				e.request_date
+				if isinstance(e.request_date, datetime.date)
+				else frappe.utils.getdate(e.request_date)
+			)
 			monthly[d.month] += flt(e.total_amount)
 
 	# Income from department's collection batch offerings
@@ -146,7 +158,8 @@ def get_financial_health(department):
 	CC = frappe.qb.DocType("Collection Contribution")
 	income_rows = (
 		frappe.qb.from_(CB)
-		.join(CC).on(CC.parent == CB.name)
+		.join(CC)
+		.on(CC.parent == CB.name)
 		.select(Sum(CC.offering_amount).as_("income"))
 		.where(CB.department == department)
 		.where(CB.docstatus == 1)
