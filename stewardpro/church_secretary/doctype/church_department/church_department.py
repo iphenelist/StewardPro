@@ -74,7 +74,7 @@ def _refresh_department_expenses(department_name):
 		"Expense Request",
 		filters={
 			"department": department_name,
-			"docstatus": 1,
+			"docstatus": ["!=", 2],
 			"status": "Approved",
 			"request_date": ["between", [str(year_start), str(year_end)]],
 		},
@@ -136,7 +136,7 @@ def get_financial_health(department):
 		frappe.qb.from_(ExpReq)
 		.select(ExpReq.request_date, ExpReq.total_amount)
 		.where(ExpReq.department == department)
-		.where(ExpReq.docstatus == 1)
+		.where(ExpReq.docstatus != 2)
 		.where(ExpReq.status == "Approved")
 		.where(ExpReq.request_date >= str(year_start))
 		.where(ExpReq.request_date <= str(year_end))
