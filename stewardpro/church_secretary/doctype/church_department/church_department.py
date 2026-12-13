@@ -78,7 +78,7 @@ def _refresh_department_expenses(department_name):
 			"status": ["in", ["Approved", "Completed"]],
 			"request_date": ["between", [str(year_start), str(year_end)]],
 		},
-		fields=["name", "request_date", "purpose", "total_amount", "status"],
+		fields=["name", "request_date", "reason", "total_amount", "status"],
 		order_by="request_date asc",
 	)
 
@@ -105,7 +105,7 @@ def _refresh_department_expenses(department_name):
 				"idx": idx,
 				"expense_request": e.name,
 				"expense_date": e.request_date,
-				"description": e.purpose or e.name,
+				"description": e.reason or e.name,
 				"amount": e.total_amount,
 				"status": e.status,
 			}
