@@ -17,6 +17,11 @@ frappe.ui.form.on("Collection Batch", {
 		frm.set_query("department", () => ({ filters: { is_active: 1 } }));
 	},
 	refresh(frm) {
+		// clear stale JE / remittance links carried over from the cancelled original
+		if (frm.is_new() && frm.doc.amended_from) {
+			if (frm.doc.journal_entry) frm.set_value("journal_entry", null);
+			if (frm.doc.remittance) frm.set_value("remittance", null);
+		}
 		toggle_tithe_columns(frm);
 	},
 	service_type(frm) {
