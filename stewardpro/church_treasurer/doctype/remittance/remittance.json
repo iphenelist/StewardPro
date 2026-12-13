@@ -131,10 +131,11 @@
   },
   {
    "fieldname": "conference_bank_account",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Paid To (Conference Bank Account)",
    "description": "Conference's bank account receiving this remittance",
-   "read_only": 1
+   "read_only": 1,
+   "options": "Bank Account"
   }
  ],
  "permissions": [

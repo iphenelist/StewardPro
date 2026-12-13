@@ -273,16 +273,16 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "Conference's bank account number / details \u2014 shown on remittances for audit trail",
    "fieldname": "conference_bank_account",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Conference Bank Account",
-   "description": "Conference's bank account number / details \u2014 shown on remittances for audit trail"
+   "options": "Bank Account"
   }
  ],
  "issingle": 1,
- "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-01 15:35:03.322286",
+ "modified": "2026-12-13 09:31:19.425287",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Church Settings",

@@ -16,9 +16,17 @@
    "width": 130
   },
   {
+   "fieldname": "payment_account",
+   "fieldtype": "Link",
+   "label": "Paid From (Church Account)",
+   "options": "Account",
+   "width": 200
+  },
+  {
    "fieldname": "conference_bank_account",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "label": "Paid To (Conference Account)",
+   "options": "Bank Account",
    "width": 200
   },
   {

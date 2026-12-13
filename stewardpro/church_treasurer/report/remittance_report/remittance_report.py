@@ -18,8 +18,10 @@ DETAIL_COLUMNS = [
 	{"fieldname": "remittance", "label": "Remittance", "fieldtype": "Link",
 		"options": "Remittance", "width": 180},
 	{"fieldname": "remittance_date", "label": "Remittance Date", "fieldtype": "Date", "width": 130},
+	{"fieldname": "payment_account", "label": "Paid From (Church Account)",
+		"fieldtype": "Link", "options": "Account", "width": 200},
 	{"fieldname": "conference_bank_account", "label": "Paid To (Conference Account)",
-		"fieldtype": "Data", "width": 200},
+		"fieldtype": "Link", "options": "Bank Account", "width": 200},
 	{"fieldname": "collection_batch", "label": "Collection Batch", "fieldtype": "Link",
 		"options": "Collection Batch", "width": 190},
 	{"fieldname": "collection_date", "label": "Collection Date", "fieldtype": "Date", "width": 130},
@@ -123,6 +125,7 @@ def _run_detail(context):
 		.select(
 			Rem.name.as_("remittance"),
 			Rem.remittance_date,
+			Rem.payment_account,
 			Rem.conference_bank_account,
 			RB.collection_batch,
 			CB.collection_date,
@@ -153,6 +156,7 @@ def _run_detail(context):
 		rows.append(frappe._dict(
 			remittance=None,
 			remittance_date=None,
+			payment_account=None,
 			conference_bank_account=None,
 			collection_batch=_("Subtotal — {0}").format(current_rem),
 			collection_date=None,
@@ -182,7 +186,8 @@ def _run_detail(context):
 		rows.append(frappe._dict(
 			remittance=row.remittance,
 			remittance_date=row.remittance_date,
-			conference_bank_account=row.conference_bank_account or "",
+			payment_account=row.payment_account,
+			conference_bank_account=row.conference_bank_account,
 			collection_batch=row.collection_batch,
 			collection_date=row.collection_date,
 			service_type=row.service_type,
@@ -200,6 +205,7 @@ def _run_detail(context):
 		rows.append(frappe._dict(
 			remittance=_("⚠ Not Yet Remitted"),
 			remittance_date=None,
+			payment_account=None,
 			conference_bank_account=None,
 			collection_batch=None,
 			collection_date=None,
@@ -219,6 +225,7 @@ def _run_detail(context):
 			rows.append(frappe._dict(
 				remittance=None,
 				remittance_date=None,
+				payment_account=None,
 				conference_bank_account=None,
 				collection_batch=b.name,
 				collection_date=b.collection_date,
@@ -231,6 +238,7 @@ def _run_detail(context):
 		rows.append(frappe._dict(
 			remittance=None,
 			remittance_date=None,
+			payment_account=None,
 			conference_bank_account=None,
 			collection_batch=_("Pending Subtotal"),
 			collection_date=None,
