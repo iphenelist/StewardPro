@@ -94,22 +94,22 @@ def auto_create_accounts(company):  # noqa: C901
 		or expense_root
 	)
 
-	church_income_group, _n = _get_or_create("Church Income", direct_income, "Income", is_group=1)
+	church_income_group, _n = _get_or_create("Mapato ya Kanisa", direct_income, "Income", is_group=1)
 	church_liability_group, _n = _get_or_create(
-		"Church Liabilities", current_liabilities, "Liability", is_group=1
+		"Madeni ya Kanisa", current_liabilities, "Liability", is_group=1
 	)
-	church_expense_group, _n = _get_or_create("Church Expenses", direct_expenses, "Expense", is_group=1)
+	church_expense_group, _n = _get_or_create("Matumizi ya Kanisa", direct_expenses, "Expense", is_group=1)
 
-	tithe_acct, _n = _get_or_create("Tithe Income", church_income_group, "Income", "Income Account")
+	tithe_acct, _n = _get_or_create("Zaka", church_income_group, "Income", "Income Account")
 	local_off_acct, _n = _get_or_create(
-		"Local Offering Income", church_income_group, "Income", "Income Account"
+		"Matoleo ya Ndani", church_income_group, "Income", "Income Account"
 	)
 	conf_off_acct, _n = _get_or_create(
-		"Conference Offering Income", church_income_group, "Income", "Income Account"
+		"Matoleo ya Konferensi", church_income_group, "Income", "Income Account"
 	)
 
-	conf_payable_acct, _n = _get_or_create("Due to Conference", church_liability_group, "Liability")
-	exp_payable_acct, _n = _get_or_create("Church Expense Payable", church_liability_group, "Liability")
+	conf_payable_acct, _n = _get_or_create("Deni kwa Konferensi", church_liability_group, "Liability")
+	exp_payable_acct, _n = _get_or_create("Madeni ya Matumizi", church_liability_group, "Liability")
 
 	updates = {
 		"tithe_income_account": tithe_acct,
@@ -147,7 +147,7 @@ def auto_create_accounts(company):  # noqa: C901
 	cc_parent = frappe.db.get_value("Cost Center", default_cc, "parent_cost_center") if default_cc else None
 	dept_cc_group = frappe.db.get_value("Church Settings", "Church Settings", "department_cost_center_group")
 	if cc_parent and not dept_cc_group:
-		dept_cc_group, _n = _get_or_create_cc("Departments", cc_parent, is_group=1)
+		dept_cc_group, _n = _get_or_create_cc("Idara", cc_parent, is_group=1)
 		frappe.db.set_value(
 			"Church Settings", "Church Settings", "department_cost_center_group", dept_cc_group
 		)
@@ -162,7 +162,7 @@ def auto_create_accounts(company):  # noqa: C901
 		# expense account
 		if not dept.expense_account:
 			acct, _n = _get_or_create(
-				f"{dept.department_name} Expenses", church_expense_group, "Expense", "Expense Account"
+				f"Matumizi - {dept.department_name}", church_expense_group, "Expense", "Expense Account"
 			)
 			frappe.db.set_value(
 				"Church Department", dept.name, "expense_account", acct, update_modified=False

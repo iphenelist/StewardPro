@@ -12,19 +12,31 @@ ROLES = [
 ]
 
 DEFAULT_DEPARTMENTS = [
-	"Adventist Community Services",
-	"Children's Ministries",
-	"Communication",
-	"Education",
-	"Family Ministries",
-	"Health Ministries",
-	"Personal Ministries",
-	"Public Affairs and Religious Liberty",
-	"Publishing Ministries",
-	"Sabbath School",
-	"Stewardship Ministries",
-	"Women's Ministries",
-	"Youth Ministries",
+	"Shule ya Sabato",
+	"Huduma za Kibinafsi",
+	"Injili na Umisionari",
+	"Huduma za Vijana",
+	"Vijana Wazima na Huduma za Chuo",
+	"Klabu ya Waongozaji",
+	"Klabu ya Watafutaji",
+	"Huduma za Watoto",
+	"Huduma za Wanawake",
+	"Huduma za Wanaume",
+	"Huduma za Familia",
+	"Huduma za Afya",
+	"Huduma za Uwakili",
+	"Mawasiliano",
+	"Uchapishaji",
+	"Elimu",
+	"Uhuru wa Dini na Mambo ya Umma",
+	"Huduma za Jamii (Dorcas)",
+	"Chama cha Wahudumu",
+	"Mirathi na Amana",
+	"Huduma za Muziki",
+	"Huduma za Maombi",
+	"Maendeleo ya Kanisa na Majengo",
+	"Mashemasi",
+	"Mashemasikke",
 ]
 
 LEGACY_GIVING_DOCTYPES = ("Giving Type", "Offering Distribution Rule")
@@ -270,7 +282,36 @@ def ensure_roles():
 			)
 
 
+# Maps old English names → current Swahili names so migrate renames them
+_RENAMED_DEPARTMENTS = {
+	"Adventist Community Services": "Huduma za Jamii (Dorcas)",
+	"Children's Ministries": "Huduma za Watoto",
+	"Communication": "Mawasiliano",
+	"Education": "Elimu",
+	"Family Ministries": "Huduma za Familia",
+	"Health Ministries": "Huduma za Afya",
+	"Personal Ministries": "Huduma za Kibinafsi",
+	"Public Affairs and Religious Liberty": "Uhuru wa Dini na Mambo ya Umma",
+	"Publishing Ministries": "Uchapishaji",
+	"Sabbath School": "Shule ya Sabato",
+	"Stewardship Ministries": "Huduma za Uwakili",
+	"Women's Ministries": "Huduma za Wanawake",
+	"Youth Ministries": "Huduma za Vijana",
+}
+
+
 def create_default_departments():
+	# Rename existing English-named departments to Swahili
+	for old_name, new_name in _RENAMED_DEPARTMENTS.items():
+		if frappe.db.exists("Church Department", old_name) and not frappe.db.exists(
+			"Church Department", new_name
+		):
+			frappe.db.set_value(
+				"Church Department", old_name, "department_name", new_name, update_modified=False
+			)
+			frappe.rename_doc("Church Department", old_name, new_name, force=True)
+
+	# Create any missing departments
 	for name in DEFAULT_DEPARTMENTS:
 		if frappe.db.exists("Church Department", name):
 			continue
