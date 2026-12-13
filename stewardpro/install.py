@@ -578,7 +578,7 @@ def ensure_expense_request_workflow():
 		{"state": "Pending Elder Approval", "doc_status": "0", "allow_edit": "Church Elder",    "is_optional_state": 0},
 		{"state": "Approved",               "doc_status": "0", "allow_edit": "Church Treasurer","is_optional_state": 0},
 		{"state": "Rejected",               "doc_status": "0", "allow_edit": "Church Board",    "is_optional_state": 0},
-		{"state": "Completed",              "doc_status": "0", "allow_edit": "System Manager",  "is_optional_state": 0},
+		{"state": "Completed",              "doc_status": "1", "allow_edit": "System Manager",  "is_optional_state": 0},
 	]
 	wf_transitions = [
 		{"state": "Draft",                  "action": "Submit for Approval", "next_state": "Pending Elder Approval", "allowed": "Church Board",    "allow_self_approval": 1},

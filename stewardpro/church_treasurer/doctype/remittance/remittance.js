@@ -1,5 +1,9 @@
 frappe.ui.form.on("Remittance", {
 	refresh(frm) {
+		frm.set_query("collection_batch", "batches", () => ({
+			filters: { docstatus: 1 },
+		}));
+
 		if (frm.doc.docstatus === 0) {
 			frm.add_custom_button(__("Get Unremitted Batches"), () => {
 				frm.call("fetch_batches").then(() => frm.refresh());
