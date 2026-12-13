@@ -1,0 +1,85 @@
+<div class="text-center" style="margin-bottom:16px">
+	<h2>{{ _("Collection Batch Receipt") }}</h2>
+	<h3>{{ doc.company or "" }}</h3>
+</div>
+<table class="table table-bordered">
+	<tbody>
+		<tr>
+			<th>{{ _("Batch No.") }}</th>
+			<td>{{ doc.name }}</td>
+			<th>{{ _("Date") }}</th>
+			<td>{{ doc.collection_date }}</td>
+		</tr>
+		<tr>
+			<th>{{ _("Service") }}</th>
+			<td>{{ doc.service_type }}</td>
+			<th>{{ _("Department") }}</th>
+			<td>{{ doc.department or "" }}</td>
+		</tr>
+		{% if doc.service_description %}
+		<tr>
+			<th>{{ _("Description") }}</th>
+			<td colspan="3">{{ doc.service_description }}</td>
+		</tr>
+		{% endif %}
+	</tbody>
+</table>
+
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			<th>#</th>
+			<th>{{ _("Member") }}</th>
+			{% if doc.service_type == "Sabbath Service" %}
+			<th class="text-right">{{ _("Tithe") }}</th>
+			<th class="text-right">{{ _("Offering") }}</th>
+			{% endif %}
+			<th class="text-right">{{ _("Amount") }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for row in doc.contributions %}
+		<tr>
+			<td>{{ row.idx }}</td>
+			<td>{{ row.member_name or row.member or _("Anonymous") }}</td>
+			{% if doc.service_type == "Sabbath Service" %}
+			<td class="text-right">{{ frappe.format_value(row.tithe_amount or 0, {"fieldtype": "Currency"}) }}</td>
+			<td class="text-right">{{ frappe.format_value(row.offering_amount or 0, {"fieldtype": "Currency"}) }}</td>
+			{% endif %}
+			<td class="text-right">{{ frappe.format_value(row.amount, {"fieldtype": "Currency"}) }}</td>
+		</tr>
+		{% endfor %}
+	</tbody>
+	<tfoot>
+		{% if doc.service_type == "Sabbath Service" %}
+		<tr>
+			<th colspan="2" class="text-right">{{ _("Totals") }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_tithe, {"fieldtype": "Currency"}) }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_local_offering + doc.total_conference_offering, {"fieldtype": "Currency"}) }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_amount, {"fieldtype": "Currency"}) }}</th>
+		</tr>
+		{% else %}
+		<tr>
+			<th colspan="2" class="text-right">{{ _("Total") }}</th>
+			<th class="text-right">{{ frappe.format_value(doc.total_amount, {"fieldtype": "Currency"}) }}</th>
+		</tr>
+		{% endif %}
+	</tfoot>
+</table>
+
+<table class="table table-bordered" style="margin-top:16px">
+	<tbody>
+		<tr>
+			<th>{{ _("Counter 1") }}</th>
+			<td>{{ doc.counter_1 or "—" }}</td>
+			<th>{{ _("Counter 2") }}</th>
+			<td>{{ doc.counter_2 or "—" }}</td>
+		</tr>
+		{% if doc.journal_entry %}
+		<tr>
+			<th>{{ _("Journal Entry") }}</th>
+			<td colspan="3">{{ doc.journal_entry }}</td>
+		</tr>
+		{% endif %}
+	</tbody>
+</table>

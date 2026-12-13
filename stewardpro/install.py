@@ -43,6 +43,8 @@ def ensure_setup_data():
 	ensure_roles()
 	ensure_branding()
 	ensure_remittance_print_format()
+	ensure_expense_request_print_format()
+	ensure_collection_batch_print_format()
 	create_default_departments()
 	remove_legacy_workspace_shortcuts()
 	remove_merged_reports()
@@ -180,19 +182,22 @@ def ensure_reports():
 
 
 def ensure_remittance_print_format():
-	if not frappe.db.exists("DocType", "Print Format"):
-		return
-
 	html_path = Path(__file__).parent / "church_treasurer" / "print_formats" / "conference_remittance.html"
 	if not html_path.exists():
 		html_path = Path(__file__).parent / "stewardpro" / "print_formats" / "conference_remittance.html"
+	_upsert_print_format("Conference Remittance", "Remittance", "Church Treasurer", html_path)
+
+
+def _upsert_print_format(name, doc_type, module, html_path):
+	if not frappe.db.exists("DocType", "Print Format"):
+		return
 	print_html = html_path.read_text(encoding="utf-8")
 	values = {
 		"doctype": "Print Format",
-		"name": "Conference Remittance",
+		"name": name,
 		"print_format_for": "DocType",
-		"doc_type": "Remittance",
-		"module": "Church Treasurer",
+		"doc_type": doc_type,
+		"module": module,
 		"standard": "No",
 		"custom_format": 1,
 		"print_format_type": "Jinja",
@@ -200,17 +205,32 @@ def ensure_remittance_print_format():
 		"html": print_html,
 		"disabled": 0,
 	}
-
-	if frappe.db.exists("Print Format", "Conference Remittance"):
-		print_format = frappe.get_doc("Print Format", "Conference Remittance")
-		changed = any(
-			print_format.get(field) != value for field, value in values.items() if field != "doctype"
-		)
-		if changed:
-			print_format.update(values)
-			print_format.save(ignore_permissions=True)
+	if frappe.db.exists("Print Format", name):
+		pf = frappe.get_doc("Print Format", name)
+		if any(pf.get(f) != v for f, v in values.items() if f != "doctype"):
+			pf.update(values)
+			pf.save(ignore_permissions=True)
 	else:
 		frappe.get_doc(values).insert(ignore_permissions=True)
+
+
+def ensure_expense_request_print_format():
+	_upsert_print_format(
+		"Expense Request",
+		"Expense Request",
+		"Church Treasurer",
+		Path(__file__).parent / "stewardpro" / "print_formats" / "expense_request.html",
+	)
+
+
+def ensure_collection_batch_print_format():
+	_upsert_print_format(
+		"Collection Batch Receipt",
+		"Collection Batch",
+		"Church Treasurer",
+		Path(__file__).parent / "stewardpro" / "print_formats" / "collection_batch_receipt.html",
+	)
+
 
 
 _REMOVED_ROLES = [
