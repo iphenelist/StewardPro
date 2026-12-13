@@ -76,16 +76,18 @@ def create_weekly_remittance():
 
 def _notify_treasurers(remittance_name, batch_count):
 	"""Send a desk notification to all active Church Treasurer users."""
-	treasurer_users = frappe.db.sql(
-		"""
-		SELECT DISTINCT u.name
-		FROM `tabUser` u
-		INNER JOIN `tabHas Role` hr ON hr.parent = u.name
-		WHERE hr.role = 'Church Treasurer'
-		  AND u.enabled = 1
-		  AND u.name != 'Guest'
-		""",
-		as_list=True,
+	User = frappe.qb.DocType("User")
+	HasRole = frappe.qb.DocType("Has Role")
+	treasurer_users = (
+		frappe.qb.from_(User)
+		.join(HasRole)
+		.on(HasRole.parent == User.name)
+		.select(User.name)
+		.where(HasRole.role == "Church Treasurer")
+		.where(User.enabled == 1)
+		.where(User.name != "Guest")
+		.distinct()
+		.run(as_list=True)
 	)
 	if not treasurer_users:
 		return
