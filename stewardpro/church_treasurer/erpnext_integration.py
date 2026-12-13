@@ -84,15 +84,10 @@ def make_collection_je(batch):
 
 	cost_center = s.default_cost_center or None
 
-	# department-specific income account and cost center (fall back to church-wide defaults)
-	local_income_account = s.local_offering_income_account
+	# use department cost center for local income when set
 	local_cost_center = cost_center
 	if batch.department:
-		dept_income, dept_cc = frappe.db.get_value(
-			"Church Department", batch.department, ["income_account", "cost_center"]
-		) or (None, None)
-		if dept_income:
-			local_income_account = dept_income
+		dept_cc = frappe.db.get_value("Church Department", batch.department, "cost_center")
 		if dept_cc:
 			local_cost_center = dept_cc
 
@@ -118,7 +113,7 @@ def make_collection_je(batch):
 		})
 	if total_local:
 		accounts.append({
-			"account": local_income_account,
+			"account": s.local_offering_income_account,
 			"credit_in_account_currency": total_local,
 			"cost_center": local_cost_center,
 		})

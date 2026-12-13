@@ -105,11 +105,6 @@ def auto_create_accounts(company):
 
 	abbr = frappe.db.get_value("Company", company, "abbr") or ""
 
-	# Department Income group account
-	dept_income_group, _n = _get_or_create("Department Income", church_income_group, "Income", is_group=1)
-	if not frappe.db.get_value("Church Settings", "Church Settings", "department_income_group"):
-		frappe.db.set_value("Church Settings", "Church Settings", "department_income_group", dept_income_group)
-
 	# Cost center setup helpers
 	def _get_or_create_cc(cc_name, parent_cc, is_group=0):
 		full = f"{cc_name} - {abbr}" if abbr else cc_name
@@ -137,7 +132,7 @@ def auto_create_accounts(company):
 	departments = frappe.get_all(
 		"Church Department",
 		filters={"is_active": 1},
-		fields=["name", "department_name", "expense_account", "income_account", "cost_center"],
+		fields=["name", "department_name", "expense_account", "cost_center"],
 	)
 	dept_accounts_created = []
 	for dept in departments:
@@ -146,12 +141,6 @@ def auto_create_accounts(company):
 			acct, _n = _get_or_create(f"{dept.department_name} Expenses", church_expense_group, "Expense", "Expense Account")
 			frappe.db.set_value("Church Department", dept.name, "expense_account", acct, update_modified=False)
 			dept_accounts_created.append(f"{dept.department_name} expense → {acct}")
-
-		# income account
-		if not dept.income_account:
-			acct, _n = _get_or_create(f"{dept.department_name} Income", dept_income_group, "Income", "Income Account")
-			frappe.db.set_value("Church Department", dept.name, "income_account", acct, update_modified=False)
-			dept_accounts_created.append(f"{dept.department_name} income → {acct}")
 
 		# cost center
 		if not dept.cost_center and dept_cc_group:
