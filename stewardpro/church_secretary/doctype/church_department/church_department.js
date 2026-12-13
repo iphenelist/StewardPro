@@ -14,7 +14,8 @@ frappe.ui.form.on("Church Department", {
 
 		frm.add_custom_button(__("Financial Health"), () => {
 			show_financial_health(frm);
-		}, null, "primary");
+		});
+		frm.change_custom_button_type(__("Financial Health"), null, "primary");
 	},
 });
 
@@ -49,7 +50,7 @@ function render_health_dialog(dept_name, data) {
 		size: "large",
 	});
 
-	const $body = dialog.get_body();
+	const $body = dialog.$body;
 	$body.css("padding", "16px");
 	$body.html(`
 		<div class="row text-center" style="margin-bottom:20px">
