@@ -82,6 +82,7 @@ def _get_context(filters):
 		from_date=start,
 		to_date=end,
 		view=filters.get("view") or _VIEW_SUMMARY,
+		department=filters.get("department"),
 	)
 
 
@@ -155,8 +156,10 @@ def _run_summary(context):
 		.where(CB.collection_date <= context.to_date)
 		.orderby(CB.collection_date)
 		.orderby(CB.name)
-		.run(as_dict=True)
 	)
+	if context.department:
+		batch_rows = batch_rows.where(CB.department == context.department)
+	batch_rows = batch_rows.run(as_dict=True)
 	weekly = {}
 	for row in batch_rows:
 		if row.docstatus != 1:
@@ -185,7 +188,7 @@ def _run_summary(context):
 
 def _run_unremitted(context):
 	CB = frappe.qb.DocType("Collection Batch")
-	rows = (
+	q = (
 		frappe.qb.from_(CB)
 		.select(
 			CB.name.as_("batch"),
@@ -200,8 +203,10 @@ def _run_unremitted(context):
 		.where((CB.total_tithe != 0) | (CB.total_conference_offering != 0))
 		.orderby(CB.collection_date)
 		.orderby(CB.name)
-		.run(as_dict=True)
 	)
+	if context.department:
+		q = q.where(CB.department == context.department)
+	rows = q.run(as_dict=True)
 	return [
 		frappe._dict(
 			collection_date=row.collection_date,

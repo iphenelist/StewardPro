@@ -140,6 +140,7 @@ def _run(context):
 			ExpenseRequest.status,
 			amount_expr.as_("amount"),
 		)
+		.where(ExpenseRequest.docstatus == 1)
 		.where(ExpenseRequest.status.isin(ACTIVE_STATUSES))
 		.where(ExpenseRequest.request_date >= context.from_date)
 		.where(ExpenseRequest.request_date <= context.to_date)

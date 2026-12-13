@@ -18,6 +18,9 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 COLUMNS = [
 	_column("batch", "Collection Batch", "Link", "Collection Batch"),
 	_column("collection_date", "Collection Date", "Date"),
+	_column("service_type", "Service Type", width=140),
+	_column("department", "Department", "Link", "Church Department"),
+	_column("total_amount", "Total Collected", "Currency", width=150),
 	_column("counter_1", "Counter 1", "Link", "Church Member"),
 	_column("counter_2", "Counter 2", "Link", "Church Member"),
 	_column("created_by", "Created By", "Link", "User"),
@@ -76,36 +79,35 @@ def _get_context(filters):
 		company=company,
 		from_date=start,
 		to_date=end,
+		department=filters.get("department"),
 	)
 
 
 def _collection_rows(context):
 	CB = frappe.qb.DocType("Collection Batch")
-	return (
+	q = (
 		frappe.qb.from_(CB)
 		.select(
 			CB.name.as_("batch"),
 			CB.collection_date,
 			CB.service_type,
-			CB.total_tithe,
-			CB.total_conference_offering,
-			CB.total_local_offering,
+			CB.department,
 			CB.total_amount,
 			CB.counter_1,
 			CB.counter_2,
 			CB.owner,
 			CB.modified_by,
 			CB.docstatus,
-			CB.creation,
-			CB.modified,
 		)
 		.where(CB.docstatus.isin([1, 2]))
 		.where(CB.collection_date >= context.from_date)
 		.where(CB.collection_date <= context.to_date)
 		.orderby(CB.collection_date)
 		.orderby(CB.name)
-		.run(as_dict=True)
 	)
+	if context.department:
+		q = q.where(CB.department == context.department)
+	return q.run(as_dict=True)
 
 
 def _submission_users(batch_names):
@@ -157,12 +159,14 @@ def execute(filters=None):
 	submitted, cancelled = _submission_users(batch_names)
 	rows = []
 	counters = {}
-	cancellations = {}
 	for row in batches:
 		rows.append(
 			frappe._dict(
 				batch=row.batch,
 				collection_date=row.collection_date,
+				service_type=row.service_type,
+				department=row.department,
+				total_amount=flt(row.total_amount),
 				counter_1=row.counter_1,
 				counter_2=row.counter_2,
 				created_by=row.owner,
@@ -174,9 +178,6 @@ def execute(filters=None):
 		for counter in (row.counter_1, row.counter_2):
 			if counter:
 				counters[counter] = counters.get(counter, 0) + 1
-		if row.docstatus == 2:
-			month = getdate(row.collection_date).strftime("%Y-%m")
-			cancellations[month] = cancellations.get(month, 0) + 1
 	chart = _chart(
 		"Counted Batches by Counter",
 		"bar",

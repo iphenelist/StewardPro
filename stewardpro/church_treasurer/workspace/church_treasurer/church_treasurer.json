@@ -1,16 +1,40 @@
 {
  "category": "Modules",
  "number_cards": [
-  {"number_card_name": "Submitted Batches", "label": "Submitted Batches"},
-  {"number_card_name": "Unremitted Batches", "label": "Unremitted Batches"},
-  {"number_card_name": "Pending Expense Requests", "label": "Pending Expense Requests"},
-  {"number_card_name": "Approved Expense Requests", "label": "Approved Expense Requests"}
+  {
+   "number_card_name": "Submitted Batches",
+   "label": "Submitted Batches"
+  },
+  {
+   "number_card_name": "Unremitted Batches",
+   "label": "Unremitted Batches"
+  },
+  {
+   "number_card_name": "Pending Expense Requests",
+   "label": "Pending Expense Requests"
+  },
+  {
+   "number_card_name": "Approved Expense Requests",
+   "label": "Approved Expense Requests"
+  }
  ],
  "charts": [
-  {"chart_name": "Collection by Service Type", "label": "Collection by Service Type"},
-  {"chart_name": "Expenses by Department", "label": "Expenses by Department"},
-  {"chart_name": "Monthly Collection Trend", "label": "Monthly Collection Trend"},
-  {"chart_name": "Expense Status Breakdown", "label": "Expense Status Breakdown"}
+  {
+   "chart_name": "Collection by Service Type",
+   "label": "Collection by Service Type"
+  },
+  {
+   "chart_name": "Expenses by Department",
+   "label": "Expenses by Department"
+  },
+  {
+   "chart_name": "Monthly Collection Trend",
+   "label": "Monthly Collection Trend"
+  },
+  {
+   "chart_name": "Expense Status Breakdown",
+   "label": "Expense Status Breakdown"
+  }
  ],
  "content": "[{\"id\":\"sp-tre-n01\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Submitted Batches\",\"col\":3}},{\"id\":\"sp-tre-n02\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Unremitted Batches\",\"col\":3}},{\"id\":\"sp-tre-n03\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Pending Expense Requests\",\"col\":3}},{\"id\":\"sp-tre-n04\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Approved Expense Requests\",\"col\":3}},{\"id\":\"sp-tre-c01\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Collection by Service Type\",\"col\":6}},{\"id\":\"sp-tre-c02\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Expenses by Department\",\"col\":6}},{\"id\":\"sp-tre-c03\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Monthly Collection Trend\",\"col\":6}},{\"id\":\"sp-tre-c04\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Expense Status Breakdown\",\"col\":6}},{\"id\":\"sp-tre-s01\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Collection Batch\",\"col\":3}},{\"id\":\"sp-tre-s02\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Expense Request\",\"col\":3}},{\"id\":\"sp-tre-s03\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Remittance\",\"col\":3}},{\"id\":\"sp-tre-s04\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Church Settings\",\"col\":3}},{\"id\":\"sp-tre-s05\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Member Contribution Report\",\"col\":3}},{\"id\":\"sp-tre-s06\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Collection Batch Summary\",\"col\":3}},{\"id\":\"sp-tre-s07\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Budget vs Actual\",\"col\":3}},{\"id\":\"sp-tre-s08\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Department Expenses and Projects\",\"col\":3}}]",
  "title": "Church Treasurer",
@@ -21,18 +45,118 @@
  "is_standard": 1,
  "label": "Church Treasurer",
  "links": [
-  {"type": "Link", "label": "Collection Batch", "link_type": "DocType", "link_to": "Collection Batch", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Remittance", "link_type": "DocType", "link_to": "Remittance", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Expense Request", "link_type": "DocType", "link_to": "Expense Request", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Church Settings", "link_type": "DocType", "link_to": "Church Settings", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Income and Expense Report", "link_type": "Report", "link_to": "Income and Expense Report", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Financial Health Summary", "link_type": "Report", "link_to": "Financial Health Summary", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Member Contribution Report", "link_type": "Report", "link_to": "Member Contribution Report", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Remittance Report", "link_type": "Report", "link_to": "Remittance Report", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Cash and Bank Position", "link_type": "Report", "link_to": "Cash and Bank Position", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Collection Batch Summary", "link_type": "Report", "link_to": "Collection Batch Summary", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Budget vs Actual", "link_type": "Report", "link_to": "Budget vs Actual", "is_query_report": 0, "hidden": 0},
-  {"type": "Link", "label": "Department Expenses and Projects", "link_type": "Report", "link_to": "Department Expenses and Projects", "is_query_report": 0, "hidden": 0}
+  {
+   "type": "Link",
+   "label": "Collection Batch",
+   "link_type": "DocType",
+   "link_to": "Collection Batch",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Remittance",
+   "link_type": "DocType",
+   "link_to": "Remittance",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Expense Request",
+   "link_type": "DocType",
+   "link_to": "Expense Request",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Church Settings",
+   "link_type": "DocType",
+   "link_to": "Church Settings",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Income and Expense Report",
+   "link_type": "Report",
+   "link_to": "Income and Expense Report",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Financial Health Summary",
+   "link_type": "Report",
+   "link_to": "Financial Health Summary",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Member Contribution Report",
+   "link_type": "Report",
+   "link_to": "Member Contribution Report",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Remittance Report",
+   "link_type": "Report",
+   "link_to": "Remittance Report",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Cash and Bank Position",
+   "link_type": "Report",
+   "link_to": "Cash and Bank Position",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Collection Batch Summary",
+   "link_type": "Report",
+   "link_to": "Collection Batch Summary",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Budget vs Actual",
+   "link_type": "Report",
+   "link_to": "Budget vs Actual",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Department Expenses and Projects",
+   "link_type": "Report",
+   "link_to": "Department Expenses and Projects",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Collection Audit Trail",
+   "link_type": "Report",
+   "link_to": "Collection Audit Trail",
+   "is_query_report": 0,
+   "hidden": 0
+  },
+  {
+   "type": "Link",
+   "label": "Giving Participation",
+   "link_type": "Report",
+   "link_to": "Giving Participation",
+   "is_query_report": 0,
+   "hidden": 0
+  }
  ],
  "module": "Church Treasurer",
  "name": "Church Treasurer",
@@ -121,6 +245,16 @@
   {
    "label": "Department Expenses and Projects",
    "link_to": "Department Expenses and Projects",
+   "type": "Report"
+  },
+  {
+   "label": "Collection Audit Trail",
+   "link_to": "Collection Audit Trail",
+   "type": "Report"
+  },
+  {
+   "label": "Giving Participation",
+   "link_to": "Giving Participation",
    "type": "Report"
   }
  ]

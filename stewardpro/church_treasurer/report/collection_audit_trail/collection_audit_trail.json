@@ -55,6 +55,25 @@
    "fieldtype": "Data",
    "label": "Status",
    "width": 140
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "Church Department",
+   "width": 140
+  },
+  {
+   "fieldname": "service_type",
+   "fieldtype": "Data",
+   "label": "Service Type",
+   "width": 130
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Collected",
+   "width": 150
   }
  ],
  "creation": "2026-11-29 18:56:19.101597",
@@ -88,6 +107,14 @@
    "label": "To Date",
    "mandatory": 0,
    "wildcard_filter": 0
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "mandatory": 0,
+   "options": "Church Department",
+   "wildcard_filter": 0
   }
  ],
  "idx": 0,
@@ -95,7 +122,7 @@
  "letter_head": null,
  "modified": "2026-11-30 13:19:46.043174",
  "modified_by": "Administrator",
- "module": "Church Secretary",
+ "module": "Church Treasurer",
  "name": "Collection Audit Trail",
  "owner": "Administrator",
  "prepared_report": 0,

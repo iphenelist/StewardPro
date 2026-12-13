@@ -58,6 +58,14 @@
    "fieldtype": "Link",
    "label": "Department",
    "options": "Church Department"
+  },
+  {
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "label": "Service Type",
+   "mandatory": 0,
+   "options": "\nSabbath Service\nSpecial Program\nCampmeeting\nOther",
+   "wildcard_filter": 0
   }
  ],
  "is_standard": "Yes",
