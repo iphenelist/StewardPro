@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 
 import frappe
 from frappe import _
@@ -16,36 +16,13 @@ def _column(fieldname, label, fieldtype="Data", options=None, width=140):
 
 
 COLUMNS = [
-	_column("department", "Department", "Link", "Church Department"),
-	_column("budget", "Budget for Period", "Currency", width=160),
+	_column("department", "Department", "Link", "Church Department", width=180),
+	_column("annual_budget", "Annual Budget", "Currency", width=140),
+	_column("budget_for_period", "Budget for Period", "Currency", width=160),
 	_column("actual", "Actual Expense", "Currency", width=150),
-	_column("remaining", "Remaining", "Currency", width=140),
+	_column("variance", "Variance", "Currency", width=140),
 	_column("used_percent", "Budget Used (%)", "Float", width=140),
 ]
-
-
-def _get_period_dates(period, to_date=None, from_date=None, week_start_day="Sunday"):
-	anchor = getdate(to_date or nowdate())
-	if period == "Custom Range":
-		start = getdate(from_date or anchor.replace(day=1))
-	elif period == "Weekly":
-		weekdays = {"Monday": 0, "Sunday": 6, "Saturday": 5}
-		start = anchor - timedelta(days=(anchor.weekday() - weekdays.get(week_start_day, 6)) % 7)
-	elif period == "Monthly":
-		start = anchor.replace(day=1)
-	elif period == "Bi-Monthly":
-		start = anchor.replace(month=((anchor.month - 1) // 2) * 2 + 1, day=1)
-	elif period == "Quarterly":
-		start = anchor.replace(month=((anchor.month - 1) // 3) * 3 + 1, day=1)
-	elif period == "Half-Yearly":
-		start = anchor.replace(month=1 if anchor.month <= 6 else 7, day=1)
-	elif period == "Annually":
-		start = anchor.replace(month=1, day=1)
-	else:
-		frappe.throw(_("Select a valid reporting period"))
-	if start > anchor:
-		frappe.throw(_("From Date cannot be later than To Date"))
-	return start, anchor
 
 
 def _authorize():
@@ -54,16 +31,26 @@ def _authorize():
 		frappe.throw(_("You do not have permission to access this report"), frappe.PermissionError)
 
 
-def _get_context(filters):
+def _is_leap_year(year):
+	return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+
+
+def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	_authorize()
-	settings = frappe.get_cached_doc("Church Settings")
-	start, end = _get_period_dates(
-		filters.get("period") or "Monthly",
-		filters.get("to_date"),
-		filters.get("from_date"),
-		settings.week_start_day or "Sunday",
-	)
+
+	fiscal_year = int(filters.get("fiscal_year") or date.today().year)
+	period = filters.get("period") or "Year-to-Date"
+
+	year_start = date(fiscal_year, 1, 1)
+	year_end = date(fiscal_year, 12, 31)
+	today = getdate(nowdate())
+
+	to_date = year_end if period == "Annual" else min(today, year_end)
+	days_in_year = 366 if _is_leap_year(fiscal_year) else 365
+	days_elapsed = (to_date - year_start).days + 1
+
+	# Role-based department restriction (Church Board only sees their department)
 	roles = set(frappe.get_roles())
 	restricted_departments = None
 	if "Church Board" in roles and not roles.intersection(
@@ -74,102 +61,88 @@ def _get_context(filters):
 			filters={"manager_user": frappe.session.user, "is_active": 1},
 			pluck="name",
 		)
-		requested = filters.get("department")
-		if requested:
-			if requested not in restricted_departments:
+		if filters.get("department"):
+			if filters.department not in restricted_departments:
 				frappe.throw(_("You may only report on your assigned department"), frappe.PermissionError)
-			restricted_departments = [requested]
+			restricted_departments = [filters.department]
 		if not restricted_departments:
 			frappe.throw(_("No active department is assigned to your user"), frappe.PermissionError)
 	elif filters.get("department"):
 		restricted_departments = [filters.department]
-	return frappe._dict(
-		filters=filters,
-		settings=settings,
-		from_date=start,
-		to_date=end,
-		department=filters.get("department"),
-		departments=restricted_departments,
-	)
 
-
-def _is_leap_year(year):
-	return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-
-
-def _run(context):
+	# Get active departments
 	dept_filters = {"is_active": 1}
-	if context.departments is not None:
-		dept_filters["name"] = ["in", context.departments]
-	elif context.department:
-		dept_filters["name"] = context.department
+	if restricted_departments is not None:
+		dept_filters["name"] = ["in", restricted_departments]
 	departments = frappe.get_all(
 		"Church Department",
 		filters=dept_filters,
-		fields=["name", "department_name", "annual_budget"],
+		fields=["name", "department_name"],
 		order_by="department_name asc",
 	)
 	if not departments:
-		return []
+		return COLUMNS, [], None, None, None
+
+	dept_names = [d.name for d in departments]
+
+	# Budget: from approved Church Budget for this fiscal year
+	budgets = frappe.get_all(
+		"Church Budget",
+		filters={
+			"fiscal_year": fiscal_year,
+			"status": "Approved",
+			"department": ["in", dept_names],
+		},
+		fields=["department", "total_amount"],
+	)
+	budget_by_dept = {b.department: flt(b.total_amount) for b in budgets}
+
+	# Actual: from submitted + approved/completed Expense Requests in the period
 	ExpReq = frappe.qb.DocType("Expense Request")
 	q = (
 		frappe.qb.from_(ExpReq)
 		.select(ExpReq.department, Sum(ExpReq.total_amount).as_("actual"))
 		.where(ExpReq.docstatus == 1)
 		.where(ExpReq.status.isin(["Approved", "Completed"]))
-		.where(ExpReq.request_date >= context.from_date)
-		.where(ExpReq.request_date <= context.to_date)
+		.where(ExpReq.request_date >= year_start)
+		.where(ExpReq.request_date <= to_date)
+		.where(ExpReq.department.isin(dept_names))
 		.groupby(ExpReq.department)
 	)
-	if context.departments is not None:
-		q = q.where(ExpReq.department.isin(context.departments))
-	elif context.department:
-		q = q.where(ExpReq.department == context.department)
-	actual_by_department = {row.department: flt(row.actual) for row in q.run(as_dict=True)}
-	output = []
-	for department in departments:
-		annual = flt(department.annual_budget)
-		prorated = 0.0
-		for year in range(context.from_date.year, context.to_date.year + 1):
-			overlap_start = max(context.from_date, date(year, 1, 1))
-			overlap_end = min(context.to_date, date(year, 12, 31))
-			if overlap_start <= overlap_end:
-				days_in_year = 366 if _is_leap_year(year) else 365
-				prorated += annual * ((overlap_end - overlap_start).days + 1) / days_in_year
-		actual = actual_by_department.get(department.name, 0)
-		budget = round(prorated, 2)
-		output.append(
+	actual_by_dept = {row.department: flt(row.actual) for row in q.run(as_dict=True)}
+
+	rows = []
+	for dept in departments:
+		annual = budget_by_dept.get(dept.name, 0)
+		if period == "Year-to-Date" and annual:
+			budget_for_period = round(annual * days_elapsed / days_in_year, 2)
+		else:
+			budget_for_period = annual
+		actual = actual_by_dept.get(dept.name, 0)
+		variance = budget_for_period - actual
+		used_pct = (actual / budget_for_period * 100) if budget_for_period else 0
+		rows.append(
 			frappe._dict(
-				department=department.name,
-				department_name=department.department_name,
-				budget=budget,
+				department=dept.name,
+				annual_budget=annual,
+				budget_for_period=budget_for_period,
 				actual=actual,
-				remaining=budget - actual,
-				used_percent=(actual / budget * 100) if budget else 0,
+				variance=variance,
+				used_percent=round(used_pct, 1),
 			)
 		)
-	return output
 
-
-def _chart(title, chart_type, labels, datasets):
-	return {
-		"title": title,
-		"type": chart_type,
+	labels = [d.department_name for d in departments]
+	chart = {
+		"title": f"Budget vs Actual — {fiscal_year}",
+		"type": "bar",
 		"data": {
-			"labels": [str(l) for l in labels],
-			"datasets": [{"name": n, "values": [flt(v) for v in vals]} for n, vals in datasets],
+			"labels": labels,
+			"datasets": [
+				{"name": "Budget", "values": [flt(r.budget_for_period) for r in rows]},
+				{"name": "Actual", "values": [flt(r.actual) for r in rows]},
+			],
 		},
 	}
 
-
-def execute(filters=None):
-	context = _get_context(filters)
-	rows = _run(context)
-	labels = [row.department_name for row in rows]
-	chart = _chart(
-		"Budget Variance by Department",
-		"bar",
-		labels,
-		[("Budget", [row.budget for row in rows]), ("Actual", [row.actual for row in rows])],
-	)
 	return COLUMNS, rows, None, chart, None

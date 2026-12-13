@@ -58,7 +58,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "Draft\nPending Elder Review\nPending Board Approval\nApproved\nRejected",
+   "options": "Draft\nPending Elder Review\nPending Treasurer Approval\nApproved\nRejected",
    "read_only": 1
   },
   {

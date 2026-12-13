@@ -19,13 +19,19 @@ class ChurchBudget(Document):
 	def _validate_edit_state(self):
 		before = self.get_doc_before_save()
 		if not before:
-			if self.status != "Draft":
-				frappe.throw(_("New Church Budgets must start in Draft"))
 			return
-		if self.flags.get("in_apply_workflow"):
+		# Allow workflow transitions (they only change the status field)
+		if before.status != self.status and not self._budget_items_changed(before):
 			return
-		if before.status != "Draft":
-			frappe.throw(_("Only Draft budgets can be edited"))
+		# Block content edits once approved
+		if before.status == "Approved" and "System Manager" not in frappe.get_roles():
+			frappe.throw(_("Approved budgets cannot be edited"))
+
+	def _budget_items_changed(self, before):
+		return len(self.items) != len(before.items) or any(
+			row.amount != (before.items[i].amount if i < len(before.items) else None)
+			for i, row in enumerate(self.items)
+		)
 
 	def _calculate_total(self):
 		precision = get_money_precision()
@@ -52,22 +58,27 @@ class ChurchBudget(Document):
 				)
 			)
 
-	# ------------------------------------------------------------------
-	# Workflow helpers (called by Frappe after each workflow-action save)
-	# ------------------------------------------------------------------
-	def on_workflow_complete(self):
+	def on_update(self):
 		if self.status == "Approved":
 			self._sync_department_budget()
 
 	def _sync_department_budget(self):
-		"""Push the approved total_amount into Church Department.annual_budget."""
+		"""Push approved budget to Church Department and recalculate variance."""
+		from stewardpro.church_secretary.doctype.church_department.church_department import (
+			_refresh_department_expenses,
+		)
+
+		expense_ytd = flt(frappe.db.get_value("Church Department", self.department, "expense_ytd") or 0)
 		frappe.db.set_value(
 			"Church Department",
 			self.department,
-			"annual_budget",
-			self.total_amount,
+			{
+				"annual_budget": self.total_amount,
+				"budget_variance": self.total_amount - expense_ytd,
+			},
 			update_modified=False,
 		)
+		_refresh_department_expenses(self.department)
 
 	# ------------------------------------------------------------------
 	# Approval stamp helpers (called from workflow actions)

@@ -7,10 +7,16 @@
    "fieldtype": "Link",
    "label": "Department",
    "options": "Church Department",
+   "width": 180
+  },
+  {
+   "fieldname": "annual_budget",
+   "fieldtype": "Currency",
+   "label": "Annual Budget",
    "width": 140
   },
   {
-   "fieldname": "budget",
+   "fieldname": "budget_for_period",
    "fieldtype": "Currency",
    "label": "Budget for Period",
    "width": 160
@@ -22,9 +28,9 @@
    "width": 150
   },
   {
-   "fieldname": "remaining",
+   "fieldname": "variance",
    "fieldtype": "Currency",
-   "label": "Remaining",
+   "label": "Variance",
    "width": 140
   },
   {
@@ -42,28 +48,20 @@
  "doctype_to_sync": [],
  "filters": [
   {
-   "default": "Annually",
+   "default": "",
+   "fieldname": "fiscal_year",
+   "fieldtype": "Int",
+   "label": "Fiscal Year",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "default": "Year-to-Date",
    "fieldname": "period",
    "fieldtype": "Select",
    "label": "Period",
    "mandatory": 0,
-   "options": "Custom Range\nWeekly\nMonthly\nBi-Monthly\nQuarterly\nHalf-Yearly\nAnnually",
-   "wildcard_filter": 0
-  },
-  {
-   "default": "Today",
-   "fieldname": "from_date",
-   "fieldtype": "Date",
-   "label": "From Date",
-   "mandatory": 0,
-   "wildcard_filter": 0
-  },
-  {
-   "default": "Today",
-   "fieldname": "to_date",
-   "fieldtype": "Date",
-   "label": "To Date",
-   "mandatory": 0,
+   "options": "Year-to-Date\nAnnual",
    "wildcard_filter": 0
   },
   {
@@ -78,16 +76,19 @@
  "idx": 0,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-12-02 00:00:00.000000",
+ "modified": "2026-12-13 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Church Treasurer",
  "name": "Budget vs Actual",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Church Department",
+ "ref_doctype": "Church Budget",
  "report_name": "Budget vs Actual",
  "report_type": "Script Report",
  "roles": [
+  {
+   "role": "System Manager"
+  },
   {
    "role": "Church Board"
   },
@@ -96,6 +97,9 @@
   },
   {
    "role": "Church Auditor"
+  },
+  {
+   "role": "Church Elder"
   }
  ],
  "snapshot_report": 0,

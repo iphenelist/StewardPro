@@ -119,6 +119,14 @@ after_migrate = "stewardpro.install.after_migrate"
 # Scheduled Tasks
 # ---------------
 
+doc_events = {
+	"Expense Request": {
+		"on_submit": "stewardpro.church_secretary.doctype.church_department.church_department.on_expense_request_change",
+		"on_cancel": "stewardpro.church_secretary.doctype.church_department.church_department.on_expense_request_change",
+		"on_update_after_submit": "stewardpro.church_secretary.doctype.church_department.church_department.on_expense_request_change",
+	},
+}
+
 scheduler_events = {
 	# Sunday 00:00 = Saturday midnight: auto-create weekly remittance draft
 	"cron": {

@@ -49,6 +49,7 @@ def ensure_setup_data():
 	ensure_reports()
 	ensure_workspaces()
 	ensure_expense_request_workflow()
+	ensure_church_budget_workflow()
 	migrate_legacy_contributions()
 	remove_legacy_giving_doctypes()
 
@@ -95,9 +96,9 @@ _REPORTS = {
 		"roles": ["Church Treasurer", "Church Auditor"],
 	},
 	"Budget vs Actual": {
-		"ref_doctype": "Church Department",
+		"ref_doctype": "Church Budget",
 		"module": "Church Treasurer",
-		"roles": ["Church Board", "Church Treasurer", "Church Auditor"],
+		"roles": ["System Manager", "Church Board", "Church Treasurer", "Church Auditor", "Church Elder"],
 	},
 	"Cash and Bank Position": {
 		"ref_doctype": "Remittance",
@@ -380,6 +381,7 @@ _SECRETARY_LINKS = [
 _TREASURER_LINKS = [
 	{"type": "Link", "label": "Collection Batch", "link_type": "DocType", "link_to": "Collection Batch"},
 	{"type": "Link", "label": "Remittance", "link_type": "DocType", "link_to": "Remittance"},
+	{"type": "Link", "label": "Church Budget", "link_type": "DocType", "link_to": "Church Budget"},
 	{"type": "Link", "label": "Expense Request", "link_type": "DocType", "link_to": "Expense Request"},
 	{"type": "Link", "label": "Church Settings", "link_type": "DocType", "link_to": "Church Settings"},
 	{
@@ -459,6 +461,7 @@ _SECRETARY_SHORTCUTS = [
 _TREASURER_SHORTCUTS = [
 	{"type": "DocType", "link_to": "Collection Batch", "label": "Collection Batch", "color": "Blue"},
 	{"type": "DocType", "link_to": "Remittance", "label": "Remittance", "color": "Green"},
+	{"type": "DocType", "link_to": "Church Budget", "label": "Church Budget", "color": "Purple"},
 	{"type": "DocType", "link_to": "Expense Request", "label": "Expense Request", "color": "Orange"},
 	{"type": "DocType", "link_to": "Church Settings", "label": "Church Settings", "color": "Grey"},
 	{"type": "Report", "link_to": "Income and Expense Report", "label": "Income and Expense Report"},
@@ -522,6 +525,7 @@ _TREASURER_CONTENT = [
 	{"id": "sp-tre-s02", "type": "shortcut", "data": {"shortcut_name": "Expense Request", "col": 3}},
 	{"id": "sp-tre-s03", "type": "shortcut", "data": {"shortcut_name": "Remittance", "col": 3}},
 	{"id": "sp-tre-s04", "type": "shortcut", "data": {"shortcut_name": "Church Settings", "col": 3}},
+	{"id": "sp-tre-s04b", "type": "shortcut", "data": {"shortcut_name": "Church Budget", "col": 3}},
 	{"id": "sp-tre-s05", "type": "shortcut", "data": {"shortcut_name": "Member Contribution Report", "col": 3}},
 	{"id": "sp-tre-s06", "type": "shortcut", "data": {"shortcut_name": "Collection Batch Summary", "col": 3}},
 	{"id": "sp-tre-s07", "type": "shortcut", "data": {"shortcut_name": "Budget vs Actual", "col": 3}},
@@ -606,6 +610,71 @@ def ensure_expense_request_workflow():
 
 	doc.save(ignore_permissions=True)
 	frappe.clear_cache(doctype="Expense Request")
+
+
+def ensure_church_budget_workflow():
+	if not frappe.db.table_exists("Workflow"):
+		return
+
+	# Workflow States
+	# Cycle: Board member creates → Elder reviews → Treasurer approves
+	for state_name, style in [
+		("Draft", ""),
+		("Pending Elder Review", "Warning"),
+		("Pending Treasurer Approval", "Warning"),
+		("Approved", "Success"),
+		("Rejected", "Danger"),
+	]:
+		if not frappe.db.exists("Workflow State", state_name):
+			frappe.get_doc(
+				{"doctype": "Workflow State", "workflow_state_name": state_name, "style": style}
+			).insert(ignore_permissions=True)
+
+	# Workflow Action Masters
+	for action_name in ("Submit for Review", "Elder Approve", "Treasurer Approve", "Reject", "Revise"):
+		if not frappe.db.exists("Workflow Action Master", action_name):
+			frappe.get_doc(
+				{"doctype": "Workflow Action Master", "workflow_action_name": action_name}
+			).insert(ignore_permissions=True)
+
+	wf_name = "Church Budget Approval"
+	wf_states = [
+		{"state": "Draft",                       "doc_status": "0", "allow_edit": "Church Board",     "is_optional_state": 0},
+		{"state": "Pending Elder Review",        "doc_status": "0", "allow_edit": "Church Elder",     "is_optional_state": 0},
+		{"state": "Pending Treasurer Approval",  "doc_status": "0", "allow_edit": "Church Treasurer", "is_optional_state": 0},
+		{"state": "Approved",                    "doc_status": "0", "allow_edit": "System Manager",   "is_optional_state": 0},
+		{"state": "Rejected",                    "doc_status": "0", "allow_edit": "Church Board",     "is_optional_state": 0},
+	]
+	wf_transitions = [
+		{"state": "Draft",                      "action": "Submit for Review",  "next_state": "Pending Elder Review",       "allowed": "Church Board",     "allow_self_approval": 1},
+		{"state": "Pending Elder Review",       "action": "Elder Approve",      "next_state": "Pending Treasurer Approval", "allowed": "Church Elder",     "allow_self_approval": 1},
+		{"state": "Pending Elder Review",       "action": "Reject",             "next_state": "Rejected",                   "allowed": "Church Elder",     "allow_self_approval": 1},
+		{"state": "Pending Treasurer Approval", "action": "Treasurer Approve",  "next_state": "Approved",                   "allowed": "Church Treasurer", "allow_self_approval": 1},
+		{"state": "Pending Treasurer Approval", "action": "Reject",             "next_state": "Rejected",                   "allowed": "Church Treasurer", "allow_self_approval": 1},
+		{"state": "Rejected",                   "action": "Revise",             "next_state": "Draft",                      "allowed": "Church Board",     "allow_self_approval": 1},
+	]
+
+	if frappe.db.exists("Workflow", wf_name):
+		doc = frappe.get_doc("Workflow", wf_name)
+		doc.states = []
+		doc.transitions = []
+	else:
+		doc = frappe.new_doc("Workflow")
+		doc.name = wf_name
+		doc.workflow_name = wf_name
+		doc.document_type = "Church Budget"
+		doc.workflow_state_field = "status"
+		doc.is_active = 1
+		doc.send_email_alert = 0
+		doc.module = "Church Treasurer"
+
+	for s in wf_states:
+		doc.append("states", s)
+	for t in wf_transitions:
+		doc.append("transitions", t)
+
+	doc.save(ignore_permissions=True)
+	frappe.clear_cache(doctype="Church Budget")
 
 
 def ensure_workspaces():

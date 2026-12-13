@@ -7,12 +7,18 @@
  "field_order": [
   "department_name",
   "is_active",
-  "annual_budget",
   "expense_account",
   "cost_center",
   "cb1",
   "leader",
-  "manager_user"
+  "manager_user",
+  "sb_financials",
+  "annual_budget",
+  "expense_ytd",
+  "cb_fin",
+  "budget_variance",
+  "sb_expense_log",
+  "expense_log"
  ],
  "fields": [
   {
@@ -49,12 +55,6 @@
    "options": "User"
   },
   {
-   "fieldname": "annual_budget",
-   "fieldtype": "Currency",
-   "label": "Annual Budget",
-   "read_only": 1
-  },
-  {
    "description": "ERPNext expense account debited when this department's expenses are completed",
    "fieldname": "expense_account",
    "fieldtype": "Link",
@@ -67,10 +67,51 @@
    "fieldtype": "Link",
    "label": "Cost Center",
    "options": "Cost Center"
+  },
+  {
+   "fieldname": "sb_financials",
+   "fieldtype": "Section Break",
+   "label": "Financial Summary"
+  },
+  {
+   "fieldname": "annual_budget",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Approved Annual Budget",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expense_ytd",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Expenses This Year",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_fin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "budget_variance",
+   "fieldtype": "Currency",
+   "label": "Budget Remaining",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_expense_log",
+   "fieldtype": "Section Break",
+   "label": "Expense History (This Year)"
+  },
+  {
+   "fieldname": "expense_log",
+   "fieldtype": "Table",
+   "label": "Expense History",
+   "options": "Church Department Expense Log",
+   "read_only": 1
   }
  ],
  "links": [],
- "modified": "2026-12-10 14:14:31.192894",
+ "modified": "2026-12-13 12:00:00",
  "modified_by": "Administrator",
  "module": "Church Secretary",
  "name": "Church Department",

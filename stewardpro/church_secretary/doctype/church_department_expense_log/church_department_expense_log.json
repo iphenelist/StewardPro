@@ -1,0 +1,66 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 12:00:00",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "expense_date",
+  "expense_request",
+  "description",
+  "amount",
+  "status"
+ ],
+ "fields": [
+  {
+   "fieldname": "expense_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Date",
+   "read_only": 1,
+   "width": "100px"
+  },
+  {
+   "fieldname": "expense_request",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Expense Request",
+   "options": "Expense Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Status",
+   "read_only": 1,
+   "width": "120px"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-13 12:00:00",
+ "modified_by": "Administrator",
+ "module": "Church Secretary",
+ "name": "Church Department Expense Log",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "expense_date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}
