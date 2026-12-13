@@ -38,6 +38,8 @@
   "cash_account",
   "cb_acct_assets",
   "bank_account",
+  "cb_acct_assets2",
+  "conference_bank_account",
   "sb_acct_liabilities",
   "conference_payable_account",
   "cb_acct_liabilities",
@@ -115,7 +117,7 @@
   },
   {
    "depends_on": "eval:doc.sms_enabled",
-   "description": "Get from rodsms.com dashboard → API Keys. Starts with rodsms_live_",
+   "description": "Get from rodsms.com dashboard \u2192 API Keys. Starts with rodsms_live_",
    "fieldname": "sms_api_key",
    "fieldtype": "Password",
    "label": "ROD SMS API Key"
@@ -249,7 +251,7 @@
    "label": "Liability Accounts"
   },
   {
-   "description": "Liability account for amounts due to the Conference (tithe + conference offering). Set account type to plain Liability in Chart of Accounts — not Payable — so no supplier/party is required.",
+   "description": "Liability account for amounts due to the Conference (tithe + conference offering). Set account type to plain Liability in Chart of Accounts \u2014 not Payable \u2014 so no supplier/party is required.",
    "fieldname": "conference_payable_account",
    "fieldtype": "Link",
    "label": "Due to Conference Account",
@@ -265,6 +267,16 @@
    "fieldtype": "Link",
    "label": "Expense Payable Account",
    "options": "Account"
+  },
+  {
+   "fieldname": "cb_acct_assets2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "conference_bank_account",
+   "fieldtype": "Data",
+   "label": "Conference Bank Account",
+   "description": "Conference's bank account number / details \u2014 shown on remittances for audit trail"
   }
  ],
  "issingle": 1,

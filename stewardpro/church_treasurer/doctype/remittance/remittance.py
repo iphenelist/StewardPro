@@ -40,7 +40,17 @@ class Remittance(Document):
 		if not self.batches:
 			frappe.msgprint(_("No unremitted collection batches found for this period"))
 
+	def before_insert(self):
+		if not self.conference_bank_account:
+			self.conference_bank_account = frappe.db.get_single_value(
+				"Church Settings", "conference_bank_account"
+			)
+
 	def validate(self):
+		if not self.conference_bank_account:
+			self.conference_bank_account = frappe.db.get_single_value(
+				"Church Settings", "conference_bank_account"
+			)
 		self.refresh_rows()
 		self.calculate()
 

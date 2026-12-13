@@ -38,6 +38,7 @@ def create_weekly_remittance():
 
 	settings = frappe.get_cached_doc("Church Settings")
 	payment_account = getattr(settings, "bank_account", None) or getattr(settings, "cash_account", None)
+	conference_bank_account = getattr(settings, "conference_bank_account", None)
 
 	from_date = batches[0].collection_date
 	to_date = batches[-1].collection_date
@@ -49,6 +50,7 @@ def create_weekly_remittance():
 		"to_date": to_date,
 		"payment_account": payment_account,
 		"notes": _("Auto-created by scheduler on {0}. Please verify amounts, fill in the bank reference number, then submit.").format(today),
+		"conference_bank_account": conference_bank_account,
 	})
 
 	for batch in batches:
