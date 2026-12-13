@@ -84,12 +84,17 @@ def make_collection_je(batch):
 
 	cost_center = s.default_cost_center or None
 
-	# use department income account when set, fall back to church-wide local offering account
+	# department-specific income account and cost center (fall back to church-wide defaults)
 	local_income_account = s.local_offering_income_account
+	local_cost_center = cost_center
 	if batch.department:
-		dept_income = frappe.db.get_value("Church Department", batch.department, "income_account")
+		dept_income, dept_cc = frappe.db.get_value(
+			"Church Department", batch.department, ["income_account", "cost_center"]
+		) or (None, None)
 		if dept_income:
 			local_income_account = dept_income
+		if dept_cc:
+			local_cost_center = dept_cc
 
 	accounts = []
 
@@ -115,7 +120,7 @@ def make_collection_je(batch):
 		accounts.append({
 			"account": local_income_account,
 			"credit_in_account_currency": total_local,
-			"cost_center": cost_center,
+			"cost_center": local_cost_center,
 		})
 
 	# Step 2 - reclassify tithe + conference offering as a liability

@@ -6,13 +6,60 @@ from frappe.query_builder.functions import Count
 MANAGER_ROLE = "Church Board"
 
 
-def setup_all_department_income_accounts():
-	"""One-off: create income accounts for all existing departments that lack one."""
-	for dept in frappe.get_all("Church Department", fields=["name", "department_name", "income_account"]):
+def setup_all_department_accounts():
+	"""One-off: create income accounts and cost centers for all existing departments."""
+	for dept in frappe.get_all("Church Department", fields=["name"]):
 		doc = frappe.get_doc("Church Department", dept.name)
 		_ensure_income_account(doc)
+		_ensure_cost_center(doc)
 	frappe.db.commit()
-	print("Done — income accounts created for all departments.")
+	print("Done — income accounts and cost centers created for all departments.")
+
+
+# keep old name as alias so any cached bench command still works
+setup_all_department_income_accounts = setup_all_department_accounts
+
+
+def _ensure_cost_center(department):
+	"""Auto-create the department cost center group and department cost center if missing."""
+	if department.cost_center:
+		return
+	settings = frappe.get_cached_doc("Church Settings")
+	company = getattr(settings, "company", None)
+	if not company:
+		return
+	abbr = frappe.db.get_value("Company", company, "abbr") or ""
+
+	# Step 1 — ensure the department cost center group exists
+	group = getattr(settings, "department_cost_center_group", None)
+	if not group:
+		group_name = f"Departments - {abbr}" if abbr else "Departments"
+		if not frappe.db.exists("Cost Center", group_name):
+			default_cc = getattr(settings, "default_cost_center", None)
+			parent_cc = frappe.db.get_value("Cost Center", default_cc, "parent_cost_center") if default_cc else None
+			if not parent_cc:
+				return
+			frappe.get_doc({
+				"doctype": "Cost Center",
+				"cost_center_name": "Departments",
+				"parent_cost_center": parent_cc,
+				"is_group": 1,
+				"company": company,
+			}).insert(ignore_permissions=True)
+		group = group_name
+		frappe.db.set_value("Church Settings", "Church Settings", "department_cost_center_group", group)
+
+	# Step 2 — ensure this department's cost center exists
+	cc_name = f"{department.department_name} - {abbr}" if abbr else department.department_name
+	if not frappe.db.exists("Cost Center", cc_name):
+		frappe.get_doc({
+			"doctype": "Cost Center",
+			"cost_center_name": department.department_name,
+			"parent_cost_center": group,
+			"is_group": 0,
+			"company": company,
+		}).insert(ignore_permissions=True)
+	frappe.db.set_value("Church Department", department.name, "cost_center", cc_name)
 
 
 def _ensure_income_account(department):
@@ -83,9 +130,11 @@ class ChurchDepartment(Document):
 
 	def after_insert(self):
 		_ensure_income_account(self)
+		_ensure_cost_center(self)
 
 	def on_update(self):
 		_ensure_income_account(self)
+		_ensure_cost_center(self)
 		before = self.get_doc_before_save()
 		old_user = before.manager_user if before else None
 		if old_user and old_user != self.manager_user:
