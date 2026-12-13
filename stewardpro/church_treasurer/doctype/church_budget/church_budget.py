@@ -85,14 +85,18 @@ class ChurchBudget(Document):
 	# ------------------------------------------------------------------
 	@frappe.whitelist()
 	def stamp_elder_approval(self):
+		if "Church Elder" not in frappe.get_roles():
+			frappe.throw(_("Only Church Elders can record an elder decision"), frappe.PermissionError)
 		self.elder_approved_by = frappe.session.user
 		self.elder_approved_on = now_datetime()
 		self.flags.in_apply_workflow = True
-		self.save(ignore_permissions=True)
+		self.save()
 
 	@frappe.whitelist()
 	def stamp_board_approval(self):
+		if "Church Board" not in frappe.get_roles():
+			frappe.throw(_("Only Church Board members can record a board decision"), frappe.PermissionError)
 		self.board_approved_by = frappe.session.user
 		self.board_approved_on = now_datetime()
 		self.flags.in_apply_workflow = True
-		self.save(ignore_permissions=True)
+		self.save()

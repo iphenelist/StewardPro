@@ -124,6 +124,7 @@ def on_expense_request_change(doc, method):
 @frappe.whitelist()
 def get_financial_health(department):
 	"""Return budget, expense, income and monthly breakdown for the department popup."""
+	frappe.has_permission("Church Department", "read", department, throw=True)
 	year = datetime.date.today().year
 	year_start = datetime.date(year, 1, 1)
 	year_end = datetime.date(year, 12, 31)

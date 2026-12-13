@@ -105,6 +105,8 @@ def _post_sms(settings, mobile, message, idempotency_key):
 @frappe.whitelist()
 def send_test_sms(mobile):
 	"""Send a test SMS from Church Settings. Called by the JS test button."""
+	if not frappe.has_permission("Church Settings", "write"):
+		frappe.throw(frappe._("Not permitted"), frappe.PermissionError)
 	settings = frappe.get_cached_doc("Church Settings")
 	if not getattr(settings, "sms_api_key", None):
 		frappe.throw("ROD SMS API Key is not set in Church Settings")

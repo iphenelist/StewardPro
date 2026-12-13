@@ -17,6 +17,8 @@ class ChurchSettings(Document):
 
 @frappe.whitelist()
 def auto_create_accounts(company):  # noqa: C901
+	if "System Manager" not in frappe.get_roles():
+		frappe.throw(_("Only System Managers can auto-create accounts"), frappe.PermissionError)
 	if not company:
 		frappe.throw(_("Set the Company on the Accounting tab first"))
 
