@@ -1,0 +1,30 @@
+[
+ {
+  "doctype": "Service Type",
+  "name": "Sabbath Service",
+  "service_type_name": "Sabbath Service",
+  "is_sabbath_service": 1,
+  "description": "Regular weekly Sabbath worship service"
+ },
+ {
+  "doctype": "Service Type",
+  "name": "Special Program",
+  "service_type_name": "Special Program",
+  "is_sabbath_service": 0,
+  "description": "Special church programs and events"
+ },
+ {
+  "doctype": "Service Type",
+  "name": "Campmeeting",
+  "service_type_name": "Campmeeting",
+  "is_sabbath_service": 0,
+  "description": "Annual campmeeting gatherings"
+ },
+ {
+  "doctype": "Service Type",
+  "name": "Other",
+  "service_type_name": "Other",
+  "is_sabbath_service": 0,
+  "description": "Any other service type not listed above"
+ }
+]

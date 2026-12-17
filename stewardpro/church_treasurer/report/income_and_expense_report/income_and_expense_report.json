@@ -61,10 +61,10 @@
   },
   {
    "fieldname": "service_type",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Service Type",
    "mandatory": 0,
-   "options": "\nSabbath Service\nSpecial Program\nCampmeeting\nOther",
+   "options": "Service Type",
    "wildcard_filter": 0
   }
  ],

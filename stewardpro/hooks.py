@@ -77,6 +77,8 @@ after_install = "stewardpro.install.after_install"
 # before_uninstall = "stewardpro.uninstall.before_uninstall"
 after_migrate = "stewardpro.install.after_migrate"
 
+fixtures = [{"dt": "Service Type"}]
+
 # Desk Notifications
 # ------------------
 # See frappe.core.notifications.get_notification_config

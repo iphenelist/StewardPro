@@ -1,0 +1,75 @@
+{
+ "actions": [],
+ "autoname": "field:service_type_name",
+ "creation": "2026-12-17 00:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "service_type_name",
+  "is_sabbath_service",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "service_type_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Service Type Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_sabbath_service",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Sabbath Service"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-17 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Church Treasurer",
+ "name": "Service Type",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Church Treasurer",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Church Elder"
+  },
+  {
+   "read": 1,
+   "role": "Church Board"
+  },
+  {
+   "read": 1,
+   "role": "Church Auditor"
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "ASC",
+ "states": [],
+ "title_field": "service_type_name",
+ "track_changes": 0
+}
